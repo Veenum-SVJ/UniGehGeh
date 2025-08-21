@@ -79,6 +79,38 @@ export default function AdminSettingsPage() {
             </CardContent>
         </Card>
 
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle>Social Links</CardTitle>
+            <CardDescription>Manage the social media links in your site's footer.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                  <Label htmlFor="twitter-url">Twitter URL</Label>
+                  <Input id="twitter-url" placeholder="https://twitter.com/gehgeh" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="facebook-url">Facebook URL</Label>
+                  <Input id="facebook-url" placeholder="https://facebook.com/gehgeh" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="instagram-url">Instagram URL</Label>
+                  <Input id="instagram-url" placeholder="https://instagram.com/gehgeh" />
+              </div>
+              <div className="space-y-2">
+                  <Label htmlFor="linktree-url">Linktree URL</Label>
+                  <Input id="linktree-url" placeholder="https://linktr.ee/gehgeh" />
+              </div>
+               <div className="space-y-2">
+                  <Label htmlFor="tiktok-url">TikTok URL</Label>
+                  <Input id="tiktok-url" placeholder="https://tiktok.com/@gehgeh" />
+              </div>
+            </div>
+             <Button>Save Social Links</Button>
+          </CardContent>
+        </Card>
+
       </div>
     </div>
   );
