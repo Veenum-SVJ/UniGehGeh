@@ -7,12 +7,17 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, UploadCloud, File as FileIcon, X } from "lucide-react";
+import { MoreHorizontal, UploadCloud, File as FileIcon, X, Image as ImageIcon, Video as VideoIcon } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
+import { storage } from "@/lib/firebase";
+import Image from "next/image";
+import { Progress } from "@/components/ui/progress";
+
 
 type MediaItem = {
     title: string;
@@ -22,9 +27,9 @@ type MediaItem = {
 };
 
 const initialMediaItems: MediaItem[] = [
-    { title: "Homepage Hero Video", type: "Video", location: "Homepage", url: "https://.../video1.mp4" },
-    { title: "GehGeh Portrait", type: "Image", location: "About Page", url: "https://.../gehgeh.png" },
-    { title: "Course Preview: Persuasion", type: "Video", location: "Courses Page", url: "https://.../video2.mp4" },
+    { title: "Homepage Hero Video", type: "Video", location: "Homepage", url: "https://videos.pexels.com/video-files/3209828/3209828-hd_1920_1080_25fps.mp4" },
+    { title: "GehGeh Portrait", type: "Image", location: "About Page", url: "https://placehold.co/600x600.png" },
+    { title: "Course Preview: Persuasion", type: "Video", location: "Courses Page", url: "https://placehold.co/600x400.png" },
 ];
 
 export default function AdminMediaPage() {
@@ -36,6 +41,8 @@ export default function AdminMediaPage() {
     const [newMediaTitle, setNewMediaTitle] = useState("");
     const [newMediaLocation, setNewMediaLocation] = useState("");
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -43,7 +50,7 @@ export default function AdminMediaPage() {
         }
     };
 
-    const handleUpload = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!selectedFile || !newMediaTitle || !newMediaLocation) {
              toast({
@@ -54,33 +61,61 @@ export default function AdminMediaPage() {
             return;
         }
 
-        const newMedia: MediaItem = {
-            title: newMediaTitle,
-            type: selectedFile.type.startsWith("image/") ? "Image" : selectedFile.type.startsWith("video/") ? "Video" : "File",
-            location: newMediaLocation,
-            url: URL.createObjectURL(selectedFile) // Placeholder URL
-        };
+        setIsUploading(true);
+        setUploadProgress(0);
 
-        setMediaItems([newMedia, ...mediaItems]);
+        const storageRef = ref(storage, `media/${Date.now()}-${selectedFile.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, selectedFile);
 
-        toast({
-          title: "Upload Successful!",
-          description: `"${newMediaTitle}" has been added to the library.`,
-        });
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                setUploadProgress(progress);
+            },
+            (error) => {
+                console.error("Upload failed:", error);
+                toast({
+                    title: "Upload Failed",
+                    description: "There was an error uploading your file. Please try again.",
+                    variant: "destructive",
+                });
+                setIsUploading(false);
+            },
+            () => {
+                getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+                    const newMedia: MediaItem = {
+                        title: newMediaTitle,
+                        type: selectedFile.type.startsWith("image/") ? "Image" : selectedFile.type.startsWith("video/") ? "Video" : "File",
+                        location: newMediaLocation,
+                        url: downloadURL
+                    };
 
-        // Reset form
-        setNewMediaTitle("");
-        setNewMediaLocation("");
-        setSelectedFile(null);
-        const form = e.target as HTMLFormElement;
-        form.reset();
+                    setMediaItems(prevItems => [newMedia, ...prevItems]);
+
+                    toast({
+                      title: "Upload Successful!",
+                      description: `"${newMediaTitle}" has been added to the library.`,
+                    });
+
+                    // Reset form
+                    setNewMediaTitle("");
+                    setNewMediaLocation("");
+                    setSelectedFile(null);
+                    setIsUploading(false);
+                    const form = e.target as HTMLFormElement;
+                    form.reset();
+                });
+            }
+        );
     }
 
     const handleDelete = (itemToDelete: MediaItem) => {
+        // Note: This only deletes from the local state.
+        // A full implementation would also delete the file from Firebase Storage.
         setMediaItems(mediaItems.filter(item => item.title !== itemToDelete.title));
         toast({
           title: "Media Deleted",
-          description: `"${itemToDelete.title}" has been removed.`,
+          description: `"${itemToDelete.title}" has been removed from the list.`,
           variant: "destructive",
         });
     }
@@ -120,6 +155,7 @@ export default function AdminMediaPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
+                                        <TableHead className="w-[100px]">Preview</TableHead>
                                         <TableHead>Title</TableHead>
                                         <TableHead>Type</TableHead>
                                         <TableHead>Location</TableHead>
@@ -129,6 +165,19 @@ export default function AdminMediaPage() {
                                 <TableBody>
                                     {mediaItems.map((item, index) => (
                                         <TableRow key={index}>
+                                            <TableCell>
+                                                {item.type === 'Image' ? (
+                                                    <Image src={item.url} alt={item.title} width={64} height={64} className="rounded-md object-cover w-16 h-16 bg-muted"/>
+                                                ) : item.type === 'Video' ? (
+                                                    <div className="w-16 h-16 bg-muted rounded-md flex items-center justify-center">
+                                                        <VideoIcon className="h-8 w-8 text-muted-foreground" />
+                                                    </div>
+                                                ) : (
+                                                     <div className="w-16 h-16 bg-muted rounded-md flex items-center justify-center">
+                                                        <FileIcon className="h-8 w-8 text-muted-foreground" />
+                                                    </div>
+                                                )}
+                                            </TableCell>
                                             <TableCell className="font-medium">{item.title}</TableCell>
                                             <TableCell>{item.type}</TableCell>
                                             <TableCell>{item.location}</TableCell>
@@ -156,7 +205,7 @@ export default function AdminMediaPage() {
                                                             <AlertDialogHeader>
                                                                 <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                                                 <AlertDialogDescription>
-                                                                    This action cannot be undone. This will permanently delete the media file.
+                                                                    This action cannot be undone. This will permanently delete the media file from your media list. Deleting from storage is not yet implemented.
                                                                 </AlertDialogDescription>
                                                             </AlertDialogHeader>
                                                             <AlertDialogFooter>
@@ -207,11 +256,11 @@ export default function AdminMediaPage() {
                            
                                 <div className="space-y-2">
                                     <Label htmlFor="media-title">Media Title</Label>
-                                    <Input id="media-title" placeholder="e.g., About Page Image" required value={newMediaTitle} onChange={(e) => setNewMediaTitle(e.target.value)} />
+                                    <Input id="media-title" placeholder="e.g., About Page Image" required value={newMediaTitle} onChange={(e) => setNewMediaTitle(e.target.value)} disabled={isUploading} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="media-location">Location</Label>
-                                    <Select required onValueChange={setNewMediaLocation} value={newMediaLocation}>
+                                    <Select required onValueChange={setNewMediaLocation} value={newMediaLocation} disabled={isUploading}>
                                         <SelectTrigger id="media-location">
                                             <SelectValue placeholder="Select where it will be used" />
                                         </SelectTrigger>
@@ -226,13 +275,13 @@ export default function AdminMediaPage() {
                                 <div className="space-y-2">
                                     <Label>File Upload</Label>
                                     <div className="flex items-center justify-center w-full">
-                                        <Label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-background">
+                                        <Label htmlFor="dropzone-file" className={`relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg bg-muted ${isUploading ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-background'}`}>
                                             {selectedFile ? (
                                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                                     <FileIcon className="w-8 h-8 mb-2 text-primary" />
                                                     <p className="mb-1 font-semibold text-primary">{selectedFile.name}</p>
                                                     <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                                                     <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={(e) => { e.preventDefault(); setSelectedFile(null)}}>
+                                                     <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-6 w-6" onClick={(e) => { e.preventDefault(); if(!isUploading) setSelectedFile(null)}}>
                                                         <X className="h-4 w-4" />
                                                     </Button>
                                                 </div>
@@ -243,11 +292,20 @@ export default function AdminMediaPage() {
                                                     <p className="text-xs text-muted-foreground">SVG, PNG, JPG or MP4</p>
                                                 </div>
                                             )}
-                                            <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} />
+                                            <Input id="dropzone-file" type="file" className="hidden" onChange={handleFileChange} disabled={isUploading} />
                                         </Label>
                                     </div> 
                                 </div>
-                                <Button className="w-full" type="submit">Upload Media</Button>
+                                {isUploading && (
+                                    <div className="space-y-2">
+                                        <Label>Upload Progress</Label>
+                                        <Progress value={uploadProgress} />
+                                        <p className="text-xs text-muted-foreground text-center">{Math.round(uploadProgress)}%</p>
+                                    </div>
+                                )}
+                                <Button className="w-full" type="submit" disabled={isUploading || !selectedFile}>
+                                    {isUploading ? "Uploading..." : "Upload Media"}
+                                </Button>
                            
                         </CardContent>
                          </form>
@@ -257,3 +315,5 @@ export default function AdminMediaPage() {
         </div>
     );
 }
+
+    
