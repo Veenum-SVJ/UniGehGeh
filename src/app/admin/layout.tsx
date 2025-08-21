@@ -76,7 +76,20 @@ export default function AdminLayout({
   ];
   
   const NavLink = ({ item }: { item: typeof navItems[0] }) => {
-    const isActive = pathname === item.href || (item.href === "/admin" && pathname.startsWith("/admin") && !navItems.find(i => i.href !== "/admin" && pathname.startsWith(i.href)));
+    const isActive = pathname === item.href || (pathname.startsWith(item.href) && item.href !== "/admin");
+    
+    if (item.href === "/admin" && navItems.some(i => i.href !== "/admin" && pathname.startsWith(i.href))) {
+      return (
+         <Link
+          href={item.href}
+          className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary text-muted-foreground`}
+        >
+          <item.icon className="h-4 w-4" />
+          {item.label}
+        </Link>
+      )
+    }
+
     return (
         <Link
           href={item.href}
