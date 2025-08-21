@@ -46,7 +46,7 @@ export default function AboutPage() {
           <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Contact Us</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
             Have questions or want to collaborate? We'd love to hear from you.
-          p>
+          </p>
         </div>
         <Card className="mx-auto max-w-2xl">
           <CardContent className="pt-6">
