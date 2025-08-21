@@ -2,7 +2,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThumbsUp, MessageSquare, Share2 } from "lucide-react";
-import MemeGeneratorClient from "./meme-generator-client";
 
 const forumPosts = [
   {
@@ -34,10 +33,8 @@ export default function ForumPage() {
           Share your wisdom, ask questions, and connect with fellow seekers of understanding.
         </p>
       </div>
-      
-      <MemeGeneratorClient />
 
-      <div className="mt-16">
+      <div className="mt-8">
         <h2 className="font-headline text-2xl font-bold mb-6">Recent Discussions</h2>
         <div className="space-y-6">
           {forumPosts.map((post, index) => (
