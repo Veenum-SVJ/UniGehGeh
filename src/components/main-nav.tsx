@@ -18,7 +18,7 @@ export function MainNav() {
     { href: "/", label: "Home" },
     { href: "/courses", label: "Courses" },
     { href: "/forum", label: "Forum" },
-    { href: "/quiz", label: "Quiz" },
+    { href: "/exam", label: "Exam" },
     { href: "/about", label: "About" },
     { href: "/enroll", label: "Enroll" },
   ];

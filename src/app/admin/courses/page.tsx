@@ -123,8 +123,8 @@ export default function AdminCoursesPage() {
                         </div>
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="quiz">Quiz Questions</Label>
-                        <Textarea id="quiz" placeholder="Question 1...\nQuestion 2..." />
+                        <Label htmlFor="exam">Exam Questions</Label>
+                        <Textarea id="exam" placeholder="Question 1...\nQuestion 2..." />
                     </div>
                     <div className="flex justify-between gap-2">
                         <Button variant="outline">Preview</Button>
