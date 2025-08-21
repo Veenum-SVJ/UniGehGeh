@@ -37,7 +37,7 @@ const chartConfig = {
 const recentActivities = [
     { type: 'enrollment', description: 'Ada Okoro enrolled in Financial Prudence 101', time: '5 mins ago'},
     { type: 'post', description: 'New forum post in "Startup Gist"', time: '15 mins ago'},
-    { type: 'payment', description: 'Payment of ₦10,000 received from Bayo Adekunle', time: '1 hour ago'},
+    { type: 'payment', description: 'Payment of ₦75,000 received from Bayo Adekunle', time: '1 hour ago'},
     { type: 'enrollment', description: 'Dele Johnson enrolled in Relationship Wisdom', time: '3 hours ago'},
 ]
 

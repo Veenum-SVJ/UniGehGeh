@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 const tiers = [
   {
     name: "Seeker",
-    price: 49,
+    price: "25,000",
     description: "For the curious mind ready to start their journey.",
     features: [
       "Access to one course per month",
@@ -18,7 +18,7 @@ const tiers = [
   },
   {
     name: "Enlightened",
-    price: 99,
+    price: "75,000",
     description: "For the dedicated student seeking deeper knowledge.",
     features: [
       "Unlimited access to all courses",
@@ -30,7 +30,7 @@ const tiers = [
   },
   {
     name: "Master",
-    price: 199,
+    price: "150,000",
     description: "For the master ready to shape their destiny.",
     features: [
       "All 'Enlightened' benefits",
@@ -66,8 +66,8 @@ export default function EnrollPage() {
             </CardHeader>
             <CardContent className="flex-grow">
               <div className="mb-6 text-center">
-                <span className="text-4xl font-bold">${tier.price}</span>
-                <span className="text-muted-foreground">/month</span>
+                <span className="text-4xl font-bold">₦{tier.price}</span>
+                <span className="text-muted-foreground">/semester</span>
               </div>
               <ul className="space-y-3">
                 {tier.features.map((feature) => (

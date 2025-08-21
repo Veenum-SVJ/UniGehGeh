@@ -16,33 +16,33 @@ import {
 import * as React from "react";
 
 const enrollmentData = [
-  { course: "Finance 101", enrollments: 280 },
+  { course: "Finance", enrollments: 280 },
   { course: "Relationships", enrollments: 190 },
   { course: "Startup Gist", enrollments: 350 },
-  { course: "Meme Magic", enrollments: 120 },
-  { course: "Persuasion", enrollments: 210 },
+  { course: "Gbimology", enrollments: 120 },
+  { course: "Poverty Elevation", enrollments: 210 },
 ];
 
 const revenueData = [
-    { date: "01/05", revenue: 150000 },
-    { date: "08/05", revenue: 250000 },
-    { date: "15/05", revenue: 200000 },
-    { date: "22/05", revenue: 380000 },
-    { date: "29/05", revenue: 500000 },
+    { date: "01/05", revenue: 1500000 },
+    { date: "08/05", revenue: 2500000 },
+    { date: "15/05", revenue: 2000000 },
+    { date: "22/05", revenue: 3800000 },
+    { date: "29/05", revenue: 5000000 },
 ];
 
 const subscriptionData = [
-  { name: 'Free', value: 15000, fill: "var(--color-free)" },
-  { name: 'Premium', value: 8500, fill: "var(--color-premium)" },
-  { name: 'VIP', value: 1500, fill: "var(--color-vip)" },
+  { name: 'Seeker', value: 1500, fill: "var(--color-seeker)" },
+  { name: 'Enlightened', value: 8500, fill: "var(--color-enlightened)" },
+  { name: 'Master', value: 1500, fill: "var(--color-master)" },
 ];
 
 const chartConfig = {
     enrollments: { label: "Enrollments", color: "hsl(var(--primary))" },
     revenue: { label: "Revenue (₦)", color: "hsl(var(--accent))" },
-    free: { label: "Free", color: "hsl(var(--chart-1))" },
-    premium: { label: "Premium", color: "hsl(var(--chart-2))" },
-    vip: { label: "VIP", color: "hsl(var(--primary))" },
+    seeker: { label: "Seeker", color: "hsl(var(--chart-1))" },
+    enlightened: { label: "Enlightened", color: "hsl(var(--chart-2))" },
+    master: { label: "Master", color: "hsl(var(--primary))" },
 };
 
 export default function AdminAnalyticsPage() {

@@ -11,8 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 
 const courses = [
-    { title: "Financial Prudence 101", status: "Published", price: "₦5,000", category: "Finance" },
-    { title: "Relationship Wisdom", status: "Draft", price: "₦10,000", category: "Relationships" },
+    { title: "Financial Prudence 101", status: "Published", price: "₦50,000", category: "Finance" },
+    { title: "Relationship Wisdom", status: "Draft", price: "₦65,000", category: "Relationships" },
     { title: "Startup Gist", status: "Published", price: "Free", category: "Entrepreneurship" },
 ];
 
@@ -96,17 +96,8 @@ export default function AdminCoursesPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                             <Label htmlFor="price">Price</Label>
-                             <Select>
-                                <SelectTrigger id="price">
-                                    <SelectValue placeholder="Select price" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="free">Free</SelectItem>
-                                    <SelectItem value="5000">₦5,000</SelectItem>
-                                    <SelectItem value="10000">₦10,000</SelectItem>
-                                </SelectContent>
-                             </Select>
+                             <Label htmlFor="price">Price (₦)</Label>
+                             <Input id="price" placeholder="e.g., 50000" type="number" />
                         </div>
                         <div className="space-y-2">
                              <Label htmlFor="category">Category</Label>
