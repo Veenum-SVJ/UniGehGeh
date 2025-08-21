@@ -4,8 +4,8 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 100 20"
-      width="120"
+      viewBox="0 0 120 20"
+      width="140"
       height="30"
       {...props}
     >
@@ -17,17 +17,17 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         fontWeight="bold"
         fill="hsl(var(--primary))"
       >
-        GehGeh
+        UNI
       </text>
       <text
-        x="55"
+        x="35"
         y="15"
         fontFamily="Inter, sans-serif"
         fontSize="16"
         fontWeight="normal"
         fill="hsl(var(--foreground))"
       >
-        U
+        GEHGEH
       </text>
     </svg>
   );
