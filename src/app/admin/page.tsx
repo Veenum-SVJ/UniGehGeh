@@ -13,15 +13,18 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { BookCopy, DollarSign, Users, MessageSquare } from "lucide-react";
+import { BookCopy, BellRing, Users, AlertTriangle, ArrowUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 const chartData = [
-  { month: "January", users: 186 },
-  { month: "February", users: 305 },
-  { month: "March", users: 237 },
-  { month: "April", users: 273 },
-  { month: "May", users: 209 },
-  { month: "June", users: 214 },
+  { month: "January", users: 1860 },
+  { month: "February", users: 3050 },
+  { month: "March", users: 2370 },
+  { month: "April", users: 2730 },
+  { month: "May", users: 2090 },
+  { month: "June", users: 2140 },
 ];
 
 const chartConfig = {
@@ -31,41 +34,52 @@ const chartConfig = {
   },
 };
 
+const recentActivities = [
+    { type: 'enrollment', description: 'Ada Okoro enrolled in Financial Prudence 101', time: '5 mins ago'},
+    { type: 'post', description: 'New forum post in "Startup Gist"', time: '15 mins ago'},
+    { type: 'payment', description: 'Payment of ₦10,000 received from Bayo Adekunle', time: '1 hour ago'},
+    { type: 'enrollment', description: 'Dele Johnson enrolled in Relationship Wisdom', time: '3 hours ago'},
+]
+
 export default function AdminOverviewPage() {
   return (
     <>
+      <div>
+        <h1 className="text-2xl font-bold font-headline">Dashboard Overview</h1>
+        <p className="text-muted-foreground">'No Dey Waste Time, Manage Sharp!' - Your university at a glance.</p>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">$45,231.89</div>
-            <p className="text-xs text-muted-foreground">
-              +20.1% from last month
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+2350</div>
-            <p className="text-xs text-muted-foreground">
-              +180.1% from last month
+            <div className="text-2xl font-bold">25,480</div>
+            <p className="text-xs text-muted-foreground flex items-center">
+              <ArrowUp className="h-3 w-3 text-green-500 mr-1"/>+15% from last month
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Courses</CardTitle>
+            <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
+            <span className="text-muted-foreground font-bold text-lg">₦</span>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">5,250,000</div>
+             <p className="text-xs text-muted-foreground flex items-center">
+              <ArrowUp className="h-3 w-3 text-green-500 mr-1"/>+22% from last month
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Courses</CardTitle>
             <BookCopy className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12</div>
+            <div className="text-2xl font-bold">12</div>
             <p className="text-xs text-muted-foreground">
               +2 since last month
             </p>
@@ -73,13 +87,13 @@ export default function AdminOverviewPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Forum Posts</CardTitle>
-            <MessageSquare className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Flagged Posts</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+573</div>
+            <div className="text-2xl font-bold text-destructive">5</div>
             <p className="text-xs text-muted-foreground">
-              +201 since last week
+              Needs immediate attention
             </p>
           </CardContent>
         </Card>
@@ -114,44 +128,26 @@ export default function AdminOverviewPage() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Recent Enrollments</CardTitle>
+            <CardTitle>Recent Activity</CardTitle>
             <CardDescription>
-              The latest students to join the university.
+              Latest happenings across the university.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-6">
-            <div className="flex items-center gap-4">
-               <Users className="h-6 w-6" />
-               <div className="grid gap-1">
-                 <p className="text-sm font-medium leading-none">Olivia Martin</p>
-                 <p className="text-sm text-muted-foreground">olivia.martin@email.com</p>
-               </div>
-               <div className="ml-auto font-medium">+$99.00</div>
-            </div>
-             <div className="flex items-center gap-4">
-               <Users className="h-6 w-6" />
-               <div className="grid gap-1">
-                 <p className="text-sm font-medium leading-none">Jackson Lee</p>
-                 <p className="text-sm text-muted-foreground">jackson.lee@email.com</p>
-               </div>
-               <div className="ml-auto font-medium">+$49.00</div>
-            </div>
-            <div className="flex items-center gap-4">
-               <Users className="h-6 w-6" />
-               <div className="grid gap-1">
-                 <p className="text-sm font-medium leading-none">Isabella Nguyen</p>
-                 <p className="text-sm text-muted-foreground">isabella.nguyen@email.com</p>
-               </div>
-               <div className="ml-auto font-medium">+$199.00</div>
-            </div>
-             <div className="flex items-center gap-4">
-               <Users className="h-6 w-6" />
-               <div className="grid gap-1">
-                 <p className="text-sm font-medium leading-none">William Kim</p>
-                 <p className="text-sm text-muted-foreground">will@email.com</p>
-               </div>
-               <div className="ml-auto font-medium">+$99.00</div>
-            </div>
+          <CardContent className="grid gap-4">
+             {recentActivities.map(activity => (
+                 <div key={activity.description} className="flex items-center gap-4">
+                   <BellRing className="h-6 w-6 text-primary" />
+                   <div className="grid gap-1">
+                     <p className="text-sm font-medium leading-none">{activity.description}</p>
+                     <p className="text-sm text-muted-foreground">{activity.time}</p>
+                   </div>
+                </div>
+             ))}
+              <div className="flex gap-2 mt-4">
+                  <Button asChild variant="outline" size="sm"><Link href="/admin/courses">Add Course</Link></Button>
+                  <Button asChild variant="outline" size="sm"><Link href="/admin/users">View Users</Link></Button>
+                  <Button asChild variant="destructive" size="sm"><Link href="/admin/forum">Moderate Forum</Link></Button>
+              </div>
           </CardContent>
         </Card>
       </div>

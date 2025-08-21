@@ -11,11 +11,24 @@ import {
   PanelLeft,
   PenSquare,
   Users,
+  Settings,
+  Bell,
+  Search,
+  PlusCircle,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function AdminLayout({
   children,
@@ -31,6 +44,7 @@ export default function AdminLayout({
     { href: "/admin/forum", label: "Forum", icon: MessageSquare },
     { href: "/admin/analytics", label: "Analytics", icon: BarChart2 },
     { href: "/admin/content", label: "Content", icon: PenSquare },
+    { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
   
   const NavLink = ({ item }: { item: typeof navItems[0] }) => {
@@ -64,12 +78,12 @@ export default function AdminLayout({
   )
 
   return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-muted/40 md:block">
+    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] bg-muted/40">
+      <div className="hidden border-r bg-background md:block">
         {sidebarContent}
       </div>
       <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
             <Sheet>
                 <SheetTrigger asChild>
                     <Button
@@ -86,12 +100,48 @@ export default function AdminLayout({
                 </SheetContent>
             </Sheet>
             <div className="w-full flex-1">
-                {/* Optional: Add search bar here */}
+               <form>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="search"
+                      placeholder="Search users, courses, posts..."
+                      className="w-full appearance-none bg-background pl-8 shadow-none md:w-2/3 lg:w-1/3"
+                    />
+                  </div>
+                </form>
             </div>
-            <Avatar>
-                <AvatarImage src="https://placehold.co/40x40.png" />
-                <AvatarFallback>A</AvatarFallback>
-            </Avatar>
+             <Button asChild size="sm" className="ml-auto gap-1">
+                <Link href="/admin/courses">
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    New Course
+                  </span>
+                </Link>
+              </Button>
+            <Button variant="outline" size="icon" className="ml-auto h-8 w-8 shrink-0">
+                <Bell className="h-4 w-4" />
+                <span className="sr-only">Toggle notifications</span>
+            </Button>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="secondary" size="icon" className="rounded-full">
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src="https://placehold.co/40x40.png" />
+                            <AvatarFallback>GO</AvatarFallback>
+                        </Avatar>
+                        <span className="sr-only">Toggle user menu</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>GehGeh Obruste</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>Settings</DropdownMenuItem>
+                    <DropdownMenuItem>Support</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem>Logout</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 animate-fade-in">
           {children}
