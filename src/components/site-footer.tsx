@@ -40,7 +40,7 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="container flex items-center justify-between py-4 text-sm text-muted-foreground">
           <div>
-            <Link href="/admin" className="hover:text-primary">©</Link> 2024 GehGeh University. All Rights Reserved.
+            <Link href="/admin/login" className="hover:text-primary">©</Link> 2024 GehGeh University. All Rights Reserved.
           </div>
           <div className="flex gap-4">
             <Link href="#" className="hover:text-primary">Privacy Policy</Link>
