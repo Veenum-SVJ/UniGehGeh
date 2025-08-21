@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -16,6 +17,7 @@ import {
   Search,
   PlusCircle,
   LogOut,
+  Video,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -69,6 +71,7 @@ export default function AdminLayout({
     { href: "/admin/forum", label: "Forum", icon: MessageSquare },
     { href: "/admin/analytics", label: "Analytics", icon: BarChart2 },
     { href: "/admin/content", label: "Content", icon: PenSquare },
+    { href: "/admin/media", label: "Media", icon: Video },
     { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
   

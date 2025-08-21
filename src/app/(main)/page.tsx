@@ -9,14 +9,14 @@ export default function HomePage() {
   return (
     <div className="flex-1 animate-fade-in">
       {/* Hero Section */}
-      <section className="relative h-[60vh] md:h-[80vh]">
-        <Image
-          src="https://placehold.co/1920x1080.png"
-          alt="Motivational speaker on stage"
-          layout="fill"
-          objectFit="cover"
-          className="absolute z-0 opacity-30"
-          data-ai-hint="motivational speaker"
+      <section className="relative h-[60vh] md:h-[80vh] overflow-hidden">
+        <video
+          src="https://videos.pexels.com/video-files/3209828/3209828-hd_1920_1080_25fps.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute z-0 h-full w-full object-cover opacity-30"
         />
         <div className="relative z-10 flex h-full flex-col items-center justify-center bg-background/70 text-center">
           <div className="container px-4 md:px-6">
