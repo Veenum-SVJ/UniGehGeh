@@ -49,6 +49,8 @@ const defaultSocials: SocialLink[] = [
 export default function AdminSettingsPage() {
     const { toast } = useToast();
     const [socialLinks, setSocialLinks] = useState<SocialLink[]>(defaultSocials);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
     useEffect(() => {
         const savedLinks = localStorage.getItem("socialLinks");
@@ -61,6 +63,13 @@ export default function AdminSettingsPage() {
             } catch (e) {
                 console.error("Failed to parse social links from localStorage", e);
             }
+        }
+        
+        const savedEmail = localStorage.getItem("adminEmail");
+        if (savedEmail) {
+            setEmail(savedEmail);
+        } else {
+            setEmail("admin@gehgehu.ng");
         }
     }, []);
 
@@ -86,6 +95,20 @@ export default function AdminSettingsPage() {
         });
     };
 
+    const handleCredentialsSave = () => {
+        if (email) {
+            localStorage.setItem("adminEmail", email);
+        }
+        if (password) {
+            localStorage.setItem("adminPassword", password);
+        }
+        toast({
+            title: "Credentials Saved!",
+            description: "Your login details have been updated.",
+        });
+        if(password) setPassword(""); // Clear password field for security
+    };
+
   return (
     <div className="space-y-6">
       <div>
@@ -95,12 +118,19 @@ export default function AdminSettingsPage() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Admin Roles</CardTitle>
-            <CardDescription>Manage who can do what on the platform.</CardDescription>
+            <CardTitle>Admin Profile</CardTitle>
+            <CardDescription>Update your login credentials.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <Button>Add Moderator</Button>
-            {/* Placeholder for roles list */}
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="admin-email">Admin Email</Label>
+                <Input id="admin-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="admin-password">New Password</Label>
+                <Input id="admin-password" type="password" placeholder="Leave blank to keep current" value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <Button onClick={handleCredentialsSave}>Save Credentials</Button>
           </CardContent>
         </Card>
 

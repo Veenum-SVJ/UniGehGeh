@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,12 +13,25 @@ import { Logo } from "@/components/logo";
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [adminEmail, setAdminEmail] = useState("admin@gehgehu.ng");
+  const [adminPassword, setAdminPassword] = useState("password");
   const router = useRouter();
   const { toast } = useToast();
 
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("adminEmail");
+    const savedPassword = localStorage.getItem("adminPassword");
+    if (savedEmail) {
+      setAdminEmail(savedEmail);
+    }
+    if (savedPassword) {
+      setAdminPassword(savedPassword);
+    }
+  }, []);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === "admin@gehgehu.ng" && password === "password") {
+    if (email === adminEmail && password === adminPassword) {
       toast({
         title: "Login Successful",
         description: "Welcome back, Admin!",
@@ -51,6 +64,7 @@ export default function AdminLoginPage() {
               <Input
                 id="email"
                 type="email"
+                placeholder="your@email.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
