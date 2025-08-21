@@ -157,6 +157,35 @@ export default function HomePage() {
         </div>
       </section>
 
+       {/* Sponsors Section */}
+      <section className="py-12 md:py-24">
+        <div className="container px-4 md:px-6">
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Our Proud Sponsors</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              We are grateful for the support of our partners in wisdom.
+            </p>
+          </div>
+          <div className="relative grid grid-cols-2 items-center justify-center gap-x-8 gap-y-10 sm:grid-cols-3 md:grid-cols-5">
+            <div className="flex justify-center">
+              <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 1" width={158} height={48} data-ai-hint="company logo"/>
+            </div>
+            <div className="flex justify-center">
+              <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 2" width={158} height={48} data-ai-hint="company logo"/>
+            </div>
+            <div className="flex justify-center">
+               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 3" width={158} height={48} data-ai-hint="company logo"/>
+            </div>
+            <div className="flex justify-center">
+               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 4" width={158} height={48} data-ai-hint="company logo"/>
+            </div>
+            <div className="flex justify-center">
+               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 5" width={158} height={48} data-ai-hint="company logo"/>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="py-12 md:py-24">
         <div className="container px-4 md:px-6 text-center">
