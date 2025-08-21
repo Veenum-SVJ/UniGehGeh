@@ -29,7 +29,7 @@ const examQuestions = [
     ],
     answer: "The art of making a memorable impact",
   },
-    {
+  {
     question: "Who is a 'SaidaBoj'?",
     options: [
       "A successful entrepreneur",
@@ -58,6 +58,106 @@ const examQuestions = [
       "Currency",
     ],
     answer: "Liability",
+  },
+  {
+    question: "What does ROI stand for in the context of GehGeh's teachings?",
+    options: [
+        "Return on Investment",
+        "Rate of Inflation",
+        "Risk of Involvement",
+        "Reality of Income"
+    ],
+    answer: "Return on Investment"
+  },
+  {
+    question: "Which of these is a sign 'you dey mumu dey follow woman'?",
+    options: [
+        "She encourages your personal growth",
+        "You consistently abandon your plans to please her",
+        "She respects your financial boundaries",
+        "You both have mutual, open communication"
+    ],
+    answer: "You consistently abandon your plans to please her"
+  },
+  {
+    question: "What is 'Toto Currency'?",
+    options: [
+        "A new form of cryptocurrency",
+        "A system of bartering goods for services",
+        "The exchange of non-monetary value in relationships",
+        "A government-issued legal tender"
+    ],
+    answer: "The exchange of non-monetary value in relationships"
+  },
+  {
+    question: "What is a primary reason women might dislike DNA tests, according to course teachings?",
+    options: [
+        "It is against their cultural beliefs",
+        "It challenges the established trust in a relationship",
+        "Fear of revealing inconvenient truths about paternity",
+        "They are too expensive to be practical"
+    ],
+    answer: "Fear of revealing inconvenient truths about paternity"
+  },
+  {
+    question: "The term 'Almajiri' (online and offline) refers to someone who is:",
+    options: [
+        "A spiritual guide",
+        "A successful business person",
+        "A person who begs or is over-reliant on others",
+        "A skilled artisan"
+    ],
+    answer: "A person who begs or is over-reliant on others"
+  },
+  {
+    question: "One of the key steps for confirmation after having a baby in Nigeria is:",
+    options: [
+        "Hosting a large naming ceremony",
+        "A paternity DNA test",
+        "Registering the birth with the government",
+        "Opening a trust fund for the child"
+    ],
+    answer: "A paternity DNA test"
+  },
+  {
+    question: "A demerit of toto in a 'gbim' condition is:",
+    options: [
+        "It leads to financial stability",
+        "It strengthens emotional connection",
+        "It creates unforeseen long-term liabilities",
+        "It guarantees personal happiness"
+    ],
+    answer: "It creates unforeseen long-term liabilities"
+  },
+  {
+    question: "A disadvantage of dating a student, as discussed in the course, is:",
+    options: [
+        "They have too much free time",
+        "They are often more mature",
+        "Potential financial instability and dependency",
+        "They are not ambitious"
+    ],
+    answer: "Potential financial instability and dependency"
+  },
+  {
+    question: "The term 'Olosho/Ashawo' is explained in the course as relating to:",
+    options: [
+        "A respected profession",
+        "A type of traditional dance",
+        "Transactional relationships lacking genuine connection",
+        "A female community leader"
+    ],
+    answer: "Transactional relationships lacking genuine connection"
+  },
+  {
+    question: "The term 'Dodoyo' is used to describe:",
+    options: [
+        "A wise elder",
+        "A type of local food",
+        "A foolish or easily deceived person",
+        "A traditional festival"
+    ],
+    answer: "A foolish or easily deceived person"
   }
 ];
 
