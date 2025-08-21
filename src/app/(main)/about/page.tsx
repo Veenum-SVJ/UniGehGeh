@@ -43,6 +43,37 @@ export default function AboutPage() {
 
       <div className="mt-24">
         <div className="mb-12 text-center">
+            <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Our Course Philosophy</h2>
+        </div>
+        <div className="mx-auto max-w-3xl space-y-6 text-muted-foreground">
+            <p>
+                At the University of Wisdom and Understanding, our course is designed to equip students with the practical tools and life skills necessary to lead a successful, fulfilling, and purpose-driven life. This is not just an academic journey—it’s a transformational experience.
+            </p>
+            <p>
+                Through this course, you will learn how to avoid common financial pitfalls and make smart, sustainable financial decisions that lead to long-term stability and growth. You will gain deep insight into building meaningful and lasting relationships—whether in friendships, business, or romantic partnerships.
+            </p>
+            <p>
+                A key component of the course focuses on emotional intelligence and discernment in love. You will learn how to recognize whether a woman truly loves you or if she is only interested in your financial resources. You will also be guided on how to determine when it's time to let go of a toxic relationship, and when it's wise to forgive and rebuild.
+            </p>
+            <p>
+                Moreover, this course encourages students to reflect on personal choices and avoid the mistakes made by negative role models, such as Saidaboj—a symbolic representation of a life led without wisdom, direction, or self-control.
+            </p>
+            <h3 className="font-headline pt-4 text-2xl font-bold text-foreground">Additional areas of focus include:</h3>
+            <ul className="list-disc space-y-2 pl-6">
+                <li>Building self-discipline and a strong personal value system</li>
+                <li>Developing critical thinking and decision-making skills</li>
+                <li>Understanding personal purpose and aligning your life accordingly</li>
+                <li>Becoming a leader in your community and inspiring others through your example</li>
+                <li>Learning the importance of humility, patience, and accountability</li>
+            </ul>
+            <p className="font-semibold text-foreground">
+                The University of Wisdom and Understanding is not just about gaining knowledge—it’s about applying that knowledge to live a life of integrity, success, and peace of mind.
+            </p>
+        </div>
+      </div>
+
+      <div className="mt-24">
+        <div className="mb-12 text-center">
           <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Contact Us</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
             Have questions or want to collaborate? We'd love to hear from you.
