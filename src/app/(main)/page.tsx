@@ -17,6 +17,7 @@ export default function HomePage() {
           loop
           playsInline
           className="absolute z-0 h-full w-full object-cover opacity-30"
+          muted
         />
         <div className="relative z-10 flex h-full flex-col items-center justify-center bg-background/70 text-center">
           <div className="container px-4 md:px-6">
@@ -26,6 +27,9 @@ export default function HomePage() {
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground md:text-xl">
               Join GehGeh University and embark on a journey of wisdom, understanding, and personal growth.
             </p>
+            <blockquote className="mx-auto mt-6 max-w-2xl text-lg italic text-accent md:text-xl font-semibold">
+              "Had I know is the last comment of a Fool If to say I know Before"
+            </blockquote>
             <div className="mt-8 flex justify-center gap-4">
               <Button asChild size="lg">
                 <Link href="/courses">Explore Courses <ArrowRight className="ml-2 h-5 w-5" /></Link>
