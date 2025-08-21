@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 
 const courses = [
   {
-    title: "Gbimology: The Art of Impact",
+    title: "Gbimology",
     description: "Master the art of making a powerful entrance and leaving a lasting impression. This course covers verbal and non-verbal communication techniques to ensure your presence is felt.",
     duration: "6 Weeks",
     price: 399,
