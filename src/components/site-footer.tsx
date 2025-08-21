@@ -25,7 +25,6 @@ export function SiteFooter() {
             <h3 className="font-semibold">Community</h3>
             <Link href="/about" className="text-muted-foreground hover:text-primary">About Us</Link>
             <Link href="/forum" className="text-muted-foreground hover:text-primary">Forum</Link>
-            <Link href="/admin" className="text-muted-foreground hover:text-primary">Admin</Link>
           </div>
           <div className="grid gap-2">
             <h3 className="font-semibold">Connect</h3>
