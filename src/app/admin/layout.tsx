@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart2,
   BookCopy,
@@ -15,6 +15,7 @@ import {
   Bell,
   Search,
   PlusCircle,
+  LogOut,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useEffect } from "react";
 
 export default function AdminLayout({
   children,
@@ -36,6 +38,29 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    const isAuthenticated = sessionStorage.getItem("isAdminAuthenticated");
+    if (!isAuthenticated && pathname !== "/admin/login") {
+      router.push("/admin/login");
+    }
+  }, [pathname, router]);
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("isAdminAuthenticated");
+    router.push("/admin/login");
+  };
+
+  if (pathname === "/admin/login") {
+    return (
+      <div className="bg-muted/40 min-h-screen">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 animate-fade-in">
+          {children}
+        </main>
+      </div>
+    )
+  }
 
   const navItems = [
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -48,7 +73,7 @@ export default function AdminLayout({
   ];
   
   const NavLink = ({ item }: { item: typeof navItems[0] }) => {
-    const isActive = pathname === item.href;
+    const isActive = pathname === item.href || (item.href === "/admin" && pathname.startsWith("/admin") && !navItems.find(i => i.href !== "/admin" && pathname.startsWith(i.href)));
     return (
         <Link
           href={item.href}
@@ -139,7 +164,10 @@ export default function AdminLayout({
                     <DropdownMenuItem>Settings</DropdownMenuItem>
                     <DropdownMenuItem>Support</DropdownMenuItem>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem>Logout</DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Logout</span>
+                    </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </header>
