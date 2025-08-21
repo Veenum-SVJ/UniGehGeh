@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -17,10 +18,10 @@ export function MainNav() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/courses", label: "Courses" },
-    { href: "/forum", label: "Forum" },
     { href: "/exam", label: "Exam" },
-    { href: "/about", label: "About" },
     { href: "/enroll", label: "Enroll" },
+    { href: "/forum", label: "Forum" },
+    { href: "/about", label: "About" },
   ];
 
   const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
