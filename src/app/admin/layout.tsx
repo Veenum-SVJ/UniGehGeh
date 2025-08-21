@@ -51,7 +51,7 @@ export default function AdminLayout({
 
   const handleLogout = () => {
     sessionStorage.removeItem("isAdminAuthenticated");
-    router.push("/admin/login");
+    router.push("/");
   };
 
   if (pathname === "/admin/login") {
