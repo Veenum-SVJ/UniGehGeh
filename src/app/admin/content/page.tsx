@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Trash2 } from "lucide-react";
 
 const examQuestionsJson = `[
   {
@@ -233,6 +234,38 @@ export default function AdminContentPage() {
             </div>
           </CardContent>
         </Card>
+        
+        {/* Sponsors Section */}
+        <Card>
+            <CardHeader>
+                <CardTitle>Homepage Sponsors</CardTitle>
+                <CardDescription>
+                    Manage the sponsor logos that appear on your homepage.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-4">
+                    {/* These would be dynamically rendered in a real app */}
+                    <div className="flex items-center gap-4">
+                        <Input defaultValue="Sponsor 1" className="flex-1" />
+                        <Input defaultValue="https://placehold.co/158x48.png" className="flex-1" />
+                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Input defaultValue="Sponsor 2" className="flex-1" />
+                        <Input defaultValue="https://placehold.co/158x48.png" className="flex-1" />
+                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </div>
+                     <div className="flex items-center gap-4">
+                        <Input defaultValue="Sponsor 3" className="flex-1" />
+                        <Input defaultValue="https://placehold.co/158x48.png" className="flex-1" />
+                        <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </div>
+                </div>
+                <Button variant="outline" className="mt-4">Add New Sponsor</Button>
+            </CardContent>
+        </Card>
+
 
         {/* Exam Questions */}
         <Card>

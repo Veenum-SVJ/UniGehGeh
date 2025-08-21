@@ -6,6 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+const sponsors = [
+  { name: "Sponsor 1", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
+  { name: "Sponsor 2", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
+  { name: "Sponsor 3", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
+  { name: "Sponsor 4", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
+  { name: "Sponsor 5", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
+]
+
 export default function HomePage() {
   return (
     <div className="flex-1 animate-fade-in">
@@ -167,21 +175,11 @@ export default function HomePage() {
             </p>
           </div>
           <div className="relative grid grid-cols-2 items-center justify-center gap-x-8 gap-y-10 sm:grid-cols-3 md:grid-cols-5">
-            <div className="flex justify-center">
-              <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 1" width={158} height={48} data-ai-hint="company logo"/>
-            </div>
-            <div className="flex justify-center">
-              <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 2" width={158} height={48} data-ai-hint="company logo"/>
-            </div>
-            <div className="flex justify-center">
-               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 3" width={158} height={48} data-ai-hint="company logo"/>
-            </div>
-            <div className="flex justify-center">
-               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 4" width={158} height={48} data-ai-hint="company logo"/>
-            </div>
-            <div className="flex justify-center">
-               <Image src="https://placehold.co/158x48.png" alt="Sponsor Logo 5" width={158} height={48} data-ai-hint="company logo"/>
-            </div>
+            {sponsors.map((sponsor) => (
+              <div key={sponsor.name} className="flex justify-center">
+                <Image src={sponsor.logoUrl} alt={sponsor.name} width={158} height={48} data-ai-hint={sponsor.hint}/>
+              </div>
+            ))}
           </div>
         </div>
       </section>
