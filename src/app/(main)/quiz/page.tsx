@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState } from "react";
@@ -11,35 +10,55 @@ import { CheckCircle, XCircle } from "lucide-react";
 
 const examQuestions = [
   {
-    question: "According to GehGeh, what is the first step to financial freedom?",
+    question: "According to Professor GehGeh (2025) what is the study of toto?",
     options: [
-      "Investing in stocks",
-      "Creating a budget",
-      "Finding a high-paying job",
-      "Understanding your mindset",
+      "The study of female anatomy",
+      "The socio-economic impact of relationships",
+      "A metaphorical concept for value exchange",
+      "The art of advanced gbimology",
     ],
-    answer: "Understanding your mindset",
+    answer: "A metaphorical concept for value exchange",
   },
   {
-    question: "Which course focuses on modern communication and cultural impact?",
+    question: "What is the study of Gbiminology?",
     options: [
-      "The Art of Persuasion",
-      "Viral Wisdom: Meme Magic",
-      "The Stoic Mindset",
-      "Financial Freedom Blueprint",
+      "The study of powerful verbal expressions",
+      "The science of creating a financial ambiance",
+      "The analysis of 'muguism'",
+      "The art of making a memorable impact",
     ],
-    answer: "Viral Wisdom: Meme Magic",
+    answer: "The art of making a memorable impact",
   },
     {
-    question: "What does 'No Dey Waste Time' mean in Nigerian Pidgin?",
+    question: "Who is a 'SaidaBoj'?",
     options: [
-      "Don't be lazy",
-      "Don't waste time",
-      "Hurry up",
-      "Take your time",
+      "A successful entrepreneur",
+      "A respected community leader",
+      "A symbolic representation of a life without wisdom",
+      "A student of GehGeh University",
     ],
-    answer: "Don't waste time",
+    answer: "A symbolic representation of a life without wisdom",
   },
+  {
+    question: "What is the response to give a lady that asks you to pay unnecessary bills?",
+    options: [
+      "Pay it to show love",
+      "\"I don't have money\"",
+      "\"No Dey Waste Time\"",
+      "Ask her to pay it instead",
+    ],
+    answer: "\"No Dey Waste Time\"",
+  },
+  {
+    question: "According to Professor Gehgeh, Toto na ___________ for UK.",
+    options: [
+      "Asset",
+      "Liability",
+      "Investment",
+      "Currency",
+    ],
+    answer: "Liability",
+  }
 ];
 
 export default function ExamPage() {
