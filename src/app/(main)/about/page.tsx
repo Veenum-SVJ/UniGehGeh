@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -5,7 +9,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
+const DEFAULT_IMAGE_URL = "https://placehold.co/600x600.png";
+
 export default function AboutPage() {
+  const [imageUrl, setImageUrl] = useState(DEFAULT_IMAGE_URL);
+
+  useEffect(() => {
+      try {
+        const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
+        if (savedMedia) {
+            const mediaItems = JSON.parse(savedMedia);
+            const aboutImage = mediaItems.find((item: { location: string; }) => item.location === "About Page");
+            if (aboutImage && aboutImage.url) {
+                setImageUrl(aboutImage.url);
+            }
+        }
+      } catch (error) {
+          console.error("Failed to load media for About page", error);
+          setImageUrl(DEFAULT_IMAGE_URL);
+      }
+  }, []);
+
   return (
     <div className="container py-12 md:py-16 animate-fade-in">
       <div className="mb-12 text-center">
@@ -18,7 +43,7 @@ export default function AboutPage() {
       <div className="grid gap-12 md:grid-cols-2 md:gap-16">
         <div className="flex items-center justify-center">
           <Image
-            src="https://placehold.co/600x600.png"
+            src={imageUrl}
             alt="GehGeh"
             width={500}
             height={500}
@@ -108,3 +133,5 @@ export default function AboutPage() {
     </div>
   );
 }
+
+    

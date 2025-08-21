@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,9 +32,11 @@ const initialMediaItems: MediaItem[] = [
     { title: "Course Preview: Persuasion", type: "Video", location: "Courses Page", url: "https://placehold.co/600x400.png" },
 ];
 
+const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
+
 export default function AdminMediaPage() {
     const { toast } = useToast();
-    const [mediaItems, setMediaItems] = useState<MediaItem[]>(initialMediaItems);
+    const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
     const [editingItem, setEditingItem] = useState<MediaItem | null>(null);
     const [newTitle, setNewTitle] = useState("");
 
@@ -43,6 +45,31 @@ export default function AdminMediaPage() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
+
+    useEffect(() => {
+        try {
+            const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
+            if (savedMedia) {
+                setMediaItems(JSON.parse(savedMedia));
+            } else {
+                setMediaItems(initialMediaItems);
+            }
+        } catch (error) {
+            console.error("Failed to parse media from localStorage", error);
+            setMediaItems(initialMediaItems);
+        }
+    }, []);
+
+    useEffect(() => {
+        try {
+            if(mediaItems.length > 0) {
+              localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(mediaItems));
+            }
+        } catch (error) {
+            console.error("Failed to save media to localStorage", error);
+        }
+    }, [mediaItems]);
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -265,10 +292,10 @@ export default function AdminMediaPage() {
                                             <SelectValue placeholder="Select where it will be used" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="homepage">Homepage</SelectItem>
-                                            <SelectItem value="about">About Page</SelectItem>
-                                            <SelectItem value="courses">Courses Page</SelectItem>
-                                            <SelectItem value="forum">Forum</SelectItem>
+                                            <SelectItem value="Homepage">Homepage</SelectItem>
+                                            <SelectItem value="About Page">About Page</SelectItem>
+                                            <SelectItem value="Courses Page">Courses Page</SelectItem>
+                                            <SelectItem value="Forum">Forum</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
