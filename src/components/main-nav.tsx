@@ -4,30 +4,28 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, University } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/components/logo";
 
-export function MainNav() {
+const navLinks = [
+  { href: "/", label: "Home" },
+  { href: "/courses", label: "Courses" },
+  { href: "/exam", label: "Exam" },
+  { href: "/enroll", label: "Enroll" },
+  { href: "/forum", label: "Forum" },
+  { href: "/about", label: "About" },
+];
+
+const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void; }) => {
   const pathname = usePathname();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-
-  const navLinks = [
-    { href: "/", label: "Home" },
-    { href: "/courses", label: "Courses" },
-    { href: "/exam", label: "Exam" },
-    { href: "/enroll", label: "Enroll" },
-    { href: "/forum", label: "Forum" },
-    { href: "/about", label: "About" },
-  ];
-
-  const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  return (
     <Link
       href={href}
-      onClick={() => setIsMobileMenuOpen(false)}
+      onClick={onClick}
       className={cn(
         "transition-colors hover:text-primary",
         pathname === href ? "text-primary" : "text-muted-foreground"
@@ -36,6 +34,13 @@ export function MainNav() {
       {children}
     </Link>
   );
+};
+
+
+export function MainNav() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
   return (
     <div className="flex w-full items-center justify-between">
@@ -66,22 +71,22 @@ export function MainNav() {
           </SheetTrigger>
           <SheetContent side="left">
             <div className="flex flex-col gap-6 p-6">
-              <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+              <Link href="/" onClick={closeMobileMenu}>
                 <Logo />
               </Link>
               <nav className="grid gap-4">
                 {navLinks.map((link) => (
-                  <NavLink key={link.href} href={link.href}>
+                  <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
                     {link.label}
                   </NavLink>
                 ))}
               </nav>
               <div className="flex flex-col gap-4">
                  <Button asChild variant="ghost">
-                  <Link href="/dashboard">Login</Link>
+                  <Link href="/dashboard" onClick={closeMobileMenu}>Login</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/enroll">Get Started</Link>
+                  <Link href="/enroll" onClick={closeMobileMenu}>Get Started</Link>
                 </Button>
               </div>
             </div>
