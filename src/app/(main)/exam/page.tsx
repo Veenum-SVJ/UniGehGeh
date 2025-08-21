@@ -199,7 +199,7 @@ export default function ExamPage() {
         <div className="mb-12 text-center">
             <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Test Your Wisdom</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            See how much you've learned from GehGeh's teachings.
+            See how much you have been impacted by GehGeh
             </p>
         </div>
 
