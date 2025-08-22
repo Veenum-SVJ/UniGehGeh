@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/lib/auth-context';
 
 export const metadata: Metadata = {
-  title: 'GehGeh University',
-  description: 'The GehGeh University of Wisdom and Understanding',
+  title: 'UNIGEHGEH',
+  description: 'The UNIGEHGEH of Wisdom and Understanding',
 };
 
 export default function RootLayout({

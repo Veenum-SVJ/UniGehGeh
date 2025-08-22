@@ -16,6 +16,7 @@ import { collection, getDocs, DocumentData } from "firebase/firestore";
 import { generateIdCard, GenerateIdCardOutput } from "@/ai/flows/generate-id-card-flow";
 import { Progress } from "@/components/ui/progress";
 import { Certificate } from "@/components/certificate";
+import { Logo } from "@/components/logo";
 
 type Question = {
   question: string;
@@ -241,15 +242,20 @@ export default function ExamPage() {
               {idCard && (
                 <div className="mt-6 text-center animate-fade-in space-y-4">
                     <CardTitle>Your ID Card is Ready!</CardTitle>
-                    <Card className="max-w-sm mx-auto bg-slate-800 text-white p-4 border-2 border-primary/50 shadow-lg">
-                         <div className="flex gap-4 items-center">
-                            <Image src={idCard.imageDataUri} alt="Student ID Photo" width={100} height={100} className="rounded-md border-2 border-primary object-cover" />
-                            <div className="text-left space-y-1">
-                                <h3 className="font-bold text-lg">{idCard.name}</h3>
-                                <p className="text-sm text-slate-300 font-headline">UNIGEHGEH</p>
-                                <p className="text-xs text-slate-400">Level: {idCard.level}</p>
-                                <p className="text-xs text-slate-400 font-mono">Matric No: {idCard.matricNumber}</p>
-                            </div>
+                    <Card className="w-64 mx-auto bg-white text-black p-4 border-2 border-primary/50 shadow-lg flex flex-col items-center gap-4 rounded-xl">
+                        <div className="text-center">
+                            <Logo />
+                        </div>
+                        <Image src={idCard.imageDataUri} alt="Student ID Photo" width={150} height={150} className="rounded-lg border-4 border-primary object-cover aspect-square" />
+                        <div className="text-center space-y-1">
+                            <h3 className="font-bold text-xl">{idCard.name}</h3>
+                            <p className="text-sm text-slate-600">Level: {idCard.level}</p>
+                            <p className="text-sm text-slate-600 font-mono">Matric No: {idCard.matricNumber}</p>
+                        </div>
+                         <div className="text-center mt-2">
+                             <p className="font-signature text-3xl text-slate-800">{idCard.name}</p>
+                             <hr className="border-slate-500"/>
+                             <p className="text-xs text-slate-500">Signature</p>
                          </div>
                     </Card>
                     <Button onClick={() => setStep("select")} className="w-full">
