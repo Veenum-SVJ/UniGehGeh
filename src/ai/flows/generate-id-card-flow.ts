@@ -13,7 +13,7 @@ import {z} from 'zod';
 
 const GenerateIdCardInputSchema = z.object({
   name: z.string().describe('The full name of the student.'),
-  description: z.string().describe('A description for the desired student ID photo. e.g., "A wise man with a graduation cap"'),
+  photoDataUri: z.string().describe("A photo of the student, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type GenerateIdCardInput = z.infer<typeof GenerateIdCardInputSchema>;
 
@@ -38,25 +38,17 @@ const generateIdCardFlow = ai.defineFlow(
   },
   async (input) => {
     
-    const { media } = await ai.generate({
-      model: 'googleai/gemini-2.0-flash-preview-image-generation',
-      prompt: `Generate a realistic, high-quality, professional passport-style photo of a person based on this description: ${input.description}. The photo should be clear, well-lit, and suitable for an official student ID card. It should be a close-up shot of the face against a neutral background.`,
-      config: {
-        responseModalities: ['TEXT', 'IMAGE'],
-      },
-    });
-
-    if (!media?.url) {
-        throw new Error('Image generation failed.');
-    }
-
-    // Generate a random student ID
+    // In a more advanced flow, we could use AI to validate the photo,
+    // crop it to a headshot, or apply a specific style.
+    // For now, we'll just use the uploaded photo directly.
     const studentId = `GU-${Math.floor(100000 + Math.random() * 900000)}`;
 
     return {
         name: input.name,
         studentId: studentId,
-        imageDataUri: media.url,
+        imageDataUri: input.photoDataUri,
     };
   }
 );
+
+    

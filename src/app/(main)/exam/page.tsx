@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight, UploadCloud } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, DocumentData } from "firebase/firestore";
@@ -41,7 +41,7 @@ export default function ExamPage() {
 
   // Step 1: ID Card
   const [studentName, setStudentName] = useState("");
-  const [photoDescription, setPhotoDescription] = useState("");
+  const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
   const [isGeneratingId, setIsGeneratingId] = useState(false);
   const [idCard, setIdCard] = useState<GenerateIdCardOutput | null>(null);
 
@@ -77,14 +77,25 @@ export default function ExamPage() {
     }
     getCourses();
   }, [toast]);
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoDataUri(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleIdCardGeneration = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!studentName || !photoDescription) return;
+    if (!studentName || !photoDataUri) return;
     setIsGeneratingId(true);
     setIdCard(null);
     try {
-      const result = await generateIdCard({ name: studentName, description: photoDescription });
+      const result = await generateIdCard({ name: studentName, photoDataUri });
       setIdCard(result);
     } catch (error) {
       console.error(error);
@@ -178,7 +189,7 @@ export default function ExamPage() {
   const restartExam = () => {
     setStep("id");
     setStudentName("");
-    setPhotoDescription("");
+    setPhotoDataUri(null);
     setIdCard(null);
     setSelectedCourses([]);
     setExamQuestions([]);
@@ -207,10 +218,28 @@ export default function ExamPage() {
                   <Input id="name" placeholder="e.g., Bayo Adekunle" value={studentName} onChange={e => setStudentName(e.target.value)} required disabled={isGeneratingId} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="photo-desc">Describe Your Desired ID Photo</Label>
-                  <Input id="photo-desc" placeholder="e.g., A wise man with a graduation cap" value={photoDescription} onChange={e => setPhotoDescription(e.target.value)} required disabled={isGeneratingId} />
+                    <Label htmlFor="photo-upload">Upload Your ID Photo</Label>
+                    <div className="flex items-center justify-center w-full">
+                         <Label htmlFor="photo-upload" className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-muted hover:bg-background">
+                            {photoDataUri ? (
+                                <>
+                                    <Image src={photoDataUri} alt="ID Photo Preview" layout="fill" className="object-contain rounded-lg p-2" />
+                                     <Button variant="ghost" size="icon" className="absolute top-2 right-2 h-6 w-6 bg-slate-800/50 hover:bg-slate-800" onClick={(e) => { e.preventDefault(); setPhotoDataUri(null)}}>
+                                        <X className="h-4 w-4 text-white" />
+                                    </Button>
+                                </>
+                            ) : (
+                                <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                    <UploadCloud className="w-8 h-8 mb-2 text-muted-foreground" />
+                                    <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span></p>
+                                    <p className="text-xs text-muted-foreground">PNG, JPG, or JPEG</p>
+                                </div>
+                            )}
+                         </Label>
+                    </div>
+                    <Input id="photo-upload" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/jpg" required disabled={isGeneratingId} />
                 </div>
-                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !photoDescription}>
+                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !photoDataUri}>
                   {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <><Sparkles className="mr-2 h-4 w-4" /> Generate ID</>}
                 </Button>
               </form>
@@ -354,3 +383,5 @@ export default function ExamPage() {
     </div>
   );
 }
+
+    
