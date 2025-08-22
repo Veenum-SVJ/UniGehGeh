@@ -1,9 +1,14 @@
+
+"use client";
+
+import * as React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MoreHorizontal } from "lucide-react";
+import { useAdminSearch } from "@/app/admin/layout";
 
 const posts = [
   { title: "How to save first 1 million Naira?", author: "Bayo Adekunle", date: "2024-05-20", status: "Approved" },
@@ -14,6 +19,13 @@ const posts = [
 ];
 
 export default function AdminForumPage() {
+  const { searchQuery } = useAdminSearch();
+
+  const filteredPosts = posts.filter(post => 
+    post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    post.author.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -34,7 +46,7 @@ export default function AdminForumPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {posts.map((post) => (
+            {filteredPosts.length > 0 ? filteredPosts.map((post) => (
               <TableRow key={post.title}>
                 <TableCell className="font-medium">{post.title}</TableCell>
                 <TableCell>{post.author}</TableCell>
@@ -62,7 +74,13 @@ export default function AdminForumPage() {
                   </DropdownMenu>
                 </TableCell>
               </TableRow>
-            ))}
+            )) : (
+              <TableRow>
+                <TableCell colSpan={5} className="h-24 text-center">
+                  No posts found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>

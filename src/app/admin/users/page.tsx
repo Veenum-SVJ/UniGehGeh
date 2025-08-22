@@ -1,9 +1,14 @@
+
+"use client";
+
+import * as React from "react";
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { MoreHorizontal } from "lucide-react"
+import { useAdminSearch } from "@/app/admin/layout";
 
 const users = [
   { name: "Ada Okoro", email: "ada@example.com", joinDate: "2023-03-15", subscription: "Premium" },
@@ -15,6 +20,13 @@ const users = [
 
 
 export default function AdminUsersPage() {
+  const { searchQuery } = useAdminSearch();
+
+  const filteredUsers = users.filter(user => 
+    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    user.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -37,7 +49,7 @@ export default function AdminUsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.map((user) => (
+            {filteredUsers.length > 0 ? filteredUsers.map((user) => (
                 <TableRow key={user.email}>
                     <TableCell className="font-medium">{user.name}</TableCell>
                     <TableCell>{user.email}</TableCell>
@@ -64,7 +76,13 @@ export default function AdminUsersPage() {
                         </DropdownMenu>
                     </TableCell>
                 </TableRow>
-            ))}
+            )) : (
+              <TableRow>
+                <TableCell colSpan={5} className="h-24 text-center">
+                  No users found.
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>

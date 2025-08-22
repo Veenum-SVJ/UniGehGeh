@@ -1,4 +1,7 @@
 
+"use client";
+
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -9,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { useAdminSearch } from "@/app/admin/layout";
+
 
 const courses = [
     { title: "Financial Prudence 101", status: "Published", price: "₦50,000", category: "Finance" },
@@ -17,6 +22,13 @@ const courses = [
 ];
 
 export default function AdminCoursesPage() {
+  const { searchQuery } = useAdminSearch();
+
+  const filteredCourses = courses.filter(course => 
+    course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    course.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -41,7 +53,7 @@ export default function AdminCoursesPage() {
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {courses.map(course => (
+                    {filteredCourses.length > 0 ? filteredCourses.map(course => (
                         <TableRow key={course.title}>
                             <TableCell className="font-medium">{course.title}</TableCell>
                             <TableCell>
@@ -67,7 +79,13 @@ export default function AdminCoursesPage() {
                                 </DropdownMenu>
                             </TableCell>
                         </TableRow>
-                    ))}
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                          No courses found.
+                        </TableCell>
+                      </TableRow>
+                    )}
                     </TableBody>
                 </Table>
                 </CardContent>
