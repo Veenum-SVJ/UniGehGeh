@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
 
-export const GenerateCertificateInputSchema = z.object({
+const GenerateCertificateInputSchema = z.object({
   studentName: z.string().describe("The name of the student to appear on the certificate."),
   courses: z.array(z.string()).describe("A list of course titles the student has completed."),
   score: z.number().describe("The final score or percentage achieved by the student."),
