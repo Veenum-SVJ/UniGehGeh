@@ -22,6 +22,18 @@ const initialCourses = [
     icon: "Zap",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "public speaking",
+    exam: [
+        {
+            question: "What is the core principle of Gbimology?",
+            options: ["Speaking loudly", "Making a memorable impact", "Using complex vocabulary", "Arriving late"],
+            answer: "Making a memorable impact"
+        },
+        {
+            question: "In the context of Gbimology, what is 'presence'?",
+            options: ["A gift", "Being physically there", "The aura and influence you command", "A social media status"],
+            answer: "The aura and influence you command"
+        }
+    ]
   },
   {
     id: "toto-currency",
@@ -31,6 +43,18 @@ const initialCourses = [
     icon: "HeartHandshake",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "couple talking",
+    exam: [
+        {
+            question: "What does 'Toto Currency' metaphorically represent?",
+            options: ["A new cryptocurrency", "The value and energy exchanged in a relationship", "A form of payment", "A woman's bank account"],
+            answer: "The value and energy exchanged in a relationship"
+        },
+        {
+            question: "What is a key indicator of a 'transactional interaction'?",
+            options: ["Mutual respect", "Shared goals", "Affection is conditional on financial gain", "Emotional support"],
+            answer: "Affection is conditional on financial gain"
+        }
+    ]
   },
   {
     id: "financial-ambiance",
@@ -40,6 +64,18 @@ const initialCourses = [
     icon: "BarChart2",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "luxury lifestyle",
+    exam: [
+        {
+            question: "Financial Ambiance is primarily about your...?",
+            options: ["Savings account balance", "Credit card limit", "Mindset and lifestyle", "Monthly income"],
+            answer: "Mindset and lifestyle"
+        },
+        {
+            question: "Which of these is NOT a principle of Financial Ambiance?",
+            options: ["Abundance mindset", "Displaying wealth for validation", "Value creation", "Disciplined spending"],
+            answer: "Displaying wealth for validation"
+        }
+    ]
   },
   {
     id: "opuehnology",
@@ -49,6 +85,18 @@ const initialCourses = [
     icon: "AlertOctagon",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "person thinking",
+    exam: [
+        {
+            question: "Opuehnology is the study of avoiding...?",
+            options: ["Hard work", "Relationships", "Foolishness", "Success"],
+            answer: "Foolishness"
+        },
+        {
+            question: "A key skill taught in Opuehnology is...?",
+            options: ["Public speaking", "Financial accounting", "Discernment", "Social media marketing"],
+            answer: "Discernment"
+        }
+    ]
   },
   {
     id: "wisdom-and-understanding",
@@ -58,6 +106,18 @@ const initialCourses = [
     icon: "BookOpen",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "ancient library",
+    exam: [
+        {
+            question: "What is the primary difference between wisdom and knowledge?",
+            options: ["Wisdom is knowing what to do, knowledge is knowing facts", "They are the same", "Knowledge is for scientists", "Wisdom is inherited"],
+            answer: "Wisdom is knowing what to do, knowledge is knowing facts"
+        },
+        {
+            question: "The flagship course emphasizes that a fulfilling life starts with...?",
+            options: ["A high-paying job", "Self-awareness", "A large social circle", "Owning property"],
+            answer: "Self-awareness"
+        }
+    ]
   },
    {
     id: "baby-mama-escape",
@@ -67,6 +127,18 @@ const initialCourses = [
     icon: "ShieldCheck",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "maze escape",
+    exam: [
+        {
+            question: "The 'Baby Mama Escape Route' focuses on...?",
+            options: ["Avoiding responsibility", "Strategic planning and boundary setting", "Legal loopholes", "Running away"],
+            answer: "Strategic planning and boundary setting"
+        },
+        {
+            question: "Which skill is crucial in this course?",
+            options: ["Arguing effectively", "Foresight and negotiation", "Ignoring problems", "Making promises"],
+            answer: "Foresight and negotiation"
+        }
+    ]
   },
   {
     id: "poverty-elevation",
@@ -76,6 +148,18 @@ const initialCourses = [
     icon: "TrendingUp",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "climbing mountain",
+    exam: [
+        {
+            question: "Poverty Elevation focuses on 'elevation', not 'alleviation'. What's the difference?",
+            options: ["One is temporary relief, the other is a permanent rise", "They are the same", "Alleviation is better", "Elevation is only for the rich"],
+            answer: "One is temporary relief, the other is a permanent rise"
+        },
+        {
+            question: "A key component of Poverty Elevation is...?",
+            options: ["Waiting for handouts", "Mindset shifts and financial discipline", "Blaming the system", "Taking high-risk loans"],
+            answer: "Mindset shifts and financial discipline"
+        }
+    ]
   },
   {
     id: "know-your-worth",
@@ -85,6 +169,18 @@ const initialCourses = [
     icon: "Gem",
     videoUrl: "https://placehold.co/600x400.png",
     videoHint: "diamond reflection",
+    exam: [
+        {
+            question: "Knowing your worth allows you to...?",
+            options: ["Be arrogant", "Set high standards and command respect", "Look down on others", "Never compromise"],
+            answer: "Set high standards and command respect"
+        },
+        {
+            question: "Unshakeable self-esteem is built upon...?",
+            options: ["External validation", "Understanding your intrinsic value", "Material possessions", "Other people's opinions"],
+            answer: "Understanding your intrinsic value"
+        }
+    ]
   },
 ];
 
@@ -107,6 +203,7 @@ type Course = {
   icon: string;
   videoUrl: string;
   videoHint: string;
+  exam: { question: string; options: string[]; answer: string; }[];
 };
 
 type MediaItem = {
@@ -131,6 +228,7 @@ export default function CoursesPage() {
             const batch = writeBatch(db);
             initialCourses.forEach(course => {
                 const courseRef = doc(db, "courses", course.id);
+                // The exam field will be included here
                 batch.set(courseRef, course);
             });
             await batch.commit();

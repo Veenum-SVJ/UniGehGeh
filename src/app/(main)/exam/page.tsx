@@ -1,237 +1,356 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { CheckCircle, XCircle } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/firebase";
+import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { generateIdCard, GenerateIdCardOutput } from "@/ai/flows/generate-id-card-flow";
+import { generateCertificate, GenerateCertificateInput } from "@/ai/flows/generate-certificate-flow";
+import { Progress } from "@/components/ui/progress";
 
-const examQuestions = [
-  {
-    question: "According to Professor GehGeh (2025) what is the study of toto?",
-    options: [
-      "The study of female anatomy",
-      "The socio-economic impact of relationships",
-      "A metaphorical concept for value exchange",
-      "The art of advanced gbimology",
-    ],
-    answer: "A metaphorical concept for value exchange",
-  },
-  {
-    question: "What is the study of Gbiminology?",
-    options: [
-      "The study of powerful verbal expressions",
-      "The science of creating a financial ambiance",
-      "The analysis of 'muguism'",
-      "The art of making a memorable impact",
-    ],
-    answer: "The art of making a memorable impact",
-  },
-  {
-    question: "Who is a 'SaidaBoj'?",
-    options: [
-      "A successful entrepreneur",
-      "A respected community leader",
-      "A symbolic representation of a life without wisdom",
-      "A student of GehGeh University",
-    ],
-    answer: "A symbolic representation of a life without wisdom",
-  },
-  {
-    question: "What is the response to give a lady that asks you to pay unnecessary bills?",
-    options: [
-      "Pay it to show love",
-      "\"I don't have money\"",
-      "\"No Dey Waste Time\"",
-      "Ask her to pay it instead",
-    ],
-    answer: "\"No Dey Waste Time\"",
-  },
-  {
-    question: "According to Professor Gehgeh, Toto na ___________ for UK.",
-    options: [
-      "Asset",
-      "Liability",
-      "Investment",
-      "Currency",
-    ],
-    answer: "Liability",
-  },
-  {
-    question: "What does ROI stand for in the context of GehGeh's teachings?",
-    options: [
-        "Return on Investment",
-        "Rate of Inflation",
-        "Risk of Involvement",
-        "Reality of Income"
-    ],
-    answer: "Return on Investment"
-  },
-  {
-    question: "Which of these is a sign 'you dey mumu dey follow woman'?",
-    options: [
-        "She encourages your personal growth",
-        "You consistently abandon your plans to please her",
-        "She respects your financial boundaries",
-        "You both have mutual, open communication"
-    ],
-    answer: "You consistently abandon your plans to please her"
-  },
-  {
-    question: "What is 'Toto Currency'?",
-    options: [
-        "A new form of cryptocurrency",
-        "A system of bartering goods for services",
-        "The exchange of non-monetary value in relationships",
-        "A government-issued legal tender"
-    ],
-    answer: "The exchange of non-monetary value in relationships"
-  },
-  {
-    question: "What is a primary reason women might dislike DNA tests, according to course teachings?",
-    options: [
-        "It is against their cultural beliefs",
-        "It challenges the established trust in a relationship",
-        "Fear of revealing inconvenient truths about paternity",
-        "They are too expensive to be practical"
-    ],
-    answer: "Fear of revealing inconvenient truths about paternity"
-  },
-  {
-    question: "The term 'Almajiri' (online and offline) refers to someone who is:",
-    options: [
-        "A spiritual guide",
-        "A successful business person",
-        "A person who begs or is over-reliant on others",
-        "A skilled artisan"
-    ],
-    answer: "A person who begs or is over-reliant on others"
-  },
-  {
-    question: "One of the key steps for confirmation after having a baby in Nigeria is:",
-    options: [
-        "Hosting a large naming ceremony",
-        "A paternity DNA test",
-        "Registering the birth with the government",
-        "Opening a trust fund for the child"
-    ],
-    answer: "A paternity DNA test"
-  },
-  {
-    question: "A demerit of toto in a 'gbim' condition is:",
-    options: [
-        "It leads to financial stability",
-        "It strengthens emotional connection",
-        "It creates unforeseen long-term liabilities",
-        "It guarantees personal happiness"
-    ],
-    answer: "It creates unforeseen long-term liabilities"
-  },
-  {
-    question: "A disadvantage of dating a student, as discussed in the course, is:",
-    options: [
-        "They have too much free time",
-        "They are often more mature",
-        "Potential financial instability and dependency",
-        "They are not ambitious"
-    ],
-    answer: "Potential financial instability and dependency"
-  },
-  {
-    question: "The term 'Olosho/Ashawo' is explained in the course as relating to:",
-    options: [
-        "A respected profession",
-        "A type of traditional dance",
-        "Transactional relationships lacking genuine connection",
-        "A female community leader"
-    ],
-    answer: "Transactional relationships lacking genuine connection"
-  },
-  {
-    question: "The term 'Dodoyo' is used to describe:",
-    options: [
-        "A wise elder",
-        "A type of local food",
-        "A foolish or easily deceived person",
-        "A traditional festival"
-    ],
-    answer: "A foolish or easily deceived person"
-  }
-];
+type Question = {
+  question: string;
+  options: string[];
+  answer: string;
+};
+
+type Course = {
+  id: string;
+  title: string;
+  exam: Question[];
+};
+
+type ExamStep = "id" | "select" | "quiz" | "result";
 
 export default function ExamPage() {
-    const [currentQuestion, setCurrentQuestion] = useState(0);
-    const [selectedAnswer, setSelectedAnswer] = useState("");
-    const [score, setScore] = useState(0);
-    const [showResult, setShowResult] = useState(false);
-    const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const { toast } = useToast();
 
-    const handleNext = () => {
-        if (selectedAnswer === examQuestions[currentQuestion].answer) {
-            setScore(score + 1);
-            setIsCorrect(true);
-        } else {
-            setIsCorrect(false);
-        }
-        
-        setTimeout(() => {
-            setIsCorrect(null);
-            setSelectedAnswer("");
-            if (currentQuestion < examQuestions.length - 1) {
-                setCurrentQuestion(currentQuestion + 1);
-            } else {
-                setShowResult(true);
+  // Overall state
+  const [step, setStep] = useState<ExamStep>("id");
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+  const [loadingCourses, setLoadingCourses] = useState(true);
+
+  // Step 1: ID Card
+  const [studentName, setStudentName] = useState("");
+  const [photoDescription, setPhotoDescription] = useState("");
+  const [isGeneratingId, setIsGeneratingId] = useState(false);
+  const [idCard, setIdCard] = useState<GenerateIdCardOutput | null>(null);
+
+  // Step 2: Course Selection
+  const [selectedCourses, setSelectedCourses] = useState<Course[]>([]);
+
+  // Step 3: Quiz
+  const [examQuestions, setExamQuestions] = useState<Question[]>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
+  const [answers, setAnswers] = useState<string[]>([]);
+  
+  // Step 4: Results
+  const [score, setScore] = useState(0);
+  const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false);
+  const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function getCourses() {
+      setLoadingCourses(true);
+      try {
+        const coursesCollection = collection(db, "courses");
+        const querySnapshot = await getDocs(coursesCollection);
+        const courses = querySnapshot.docs.map(doc => doc.data() as Course);
+        setAllCourses(courses.filter(c => c.exam && c.exam.length > 0)); // Only include courses with exams
+      } catch (error) {
+        console.error("Failed to fetch courses:", error);
+        toast({ title: "Error", description: "Could not load courses.", variant: "destructive" });
+      } finally {
+        setLoadingCourses(false);
+      }
+    }
+    getCourses();
+  }, [toast]);
+
+  const handleIdCardGeneration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!studentName || !photoDescription) return;
+    setIsGeneratingId(true);
+    setIdCard(null);
+    try {
+      const result = await generateIdCard({ name: studentName, description: photoDescription });
+      setIdCard(result);
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Error", description: "Could not generate ID card. Please try again.", variant: "destructive" });
+    } finally {
+      setIsGeneratingId(false);
+    }
+  };
+
+  const handleCourseSelection = (courseId: string) => {
+    setSelectedCourses(prev => {
+      const course = allCourses.find(c => c.id === courseId);
+      if (!course) return prev;
+      if (prev.some(c => c.id === courseId)) {
+        return prev.filter(c => c.id !== courseId);
+      } else {
+        return [...prev, course];
+      }
+    });
+  };
+
+  const startQuiz = () => {
+    const questions = selectedCourses.flatMap(c => c.exam);
+    setExamQuestions(questions);
+    setAnswers(new Array(questions.length).fill(""));
+    setStep("quiz");
+  };
+
+  const handleSubmitAnswer = () => {
+    if (isCorrect !== null) return;
+    const isAnswerCorrect = selectedAnswer === examQuestions[currentQuestionIndex].answer;
+    
+    setAnswers(prev => {
+        const newAnswers = [...prev];
+        newAnswers[currentQuestionIndex] = selectedAnswer;
+        return newAnswers;
+    });
+
+    if (isAnswerCorrect) {
+      setIsCorrect(true);
+    } else {
+      setIsCorrect(false);
+    }
+
+    setTimeout(() => {
+      setIsCorrect(null);
+      setSelectedAnswer("");
+      if (currentQuestionIndex < examQuestions.length - 1) {
+        setCurrentQuestionIndex(currentQuestionIndex + 1);
+      } else {
+        // Exam finished, calculate score
+        const finalScore = answers.reduce((total, ans, index) => {
+            if (ans === examQuestions[index].answer) {
+                 return total + 1;
             }
-        }, 1500);
-    };
+            if(selectedAnswer === examQuestions[index].answer) {
+                 return total + 1;
+            }
+            return total;
+        }, 0);
+        
+        setScore(finalScore);
+        setStep("result");
+      }
+    }, 1500);
+  };
+  
+  const handleGenerateCertificate = async () => {
+    if (!idCard) return;
+    setIsGeneratingCertificate(true);
+    try {
+      const percentage = (score / examQuestions.length) * 100;
+      const certificateData: GenerateCertificateInput = {
+        studentName: idCard.name,
+        courses: selectedCourses.map(c => c.title),
+        score: percentage,
+        date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+      };
+      const result = await generateCertificate(certificateData);
+      setCertificateUrl(result.certificateDataUri);
 
-    const restartExam = () => {
-        setCurrentQuestion(0);
-        setScore(0);
-        setShowResult(false);
-        setSelectedAnswer("");
-    };
+    } catch (error) {
+       console.error("Certificate generation failed:", error);
+       toast({ title: "Error", description: "Could not generate certificate.", variant: "destructive" });
+    } finally {
+        setIsGeneratingCertificate(false);
+    }
+  }
+
+
+  const restartExam = () => {
+    setStep("id");
+    setStudentName("");
+    setPhotoDescription("");
+    setIdCard(null);
+    setSelectedCourses([]);
+    setExamQuestions([]);
+    setCurrentQuestionIndex(0);
+    setSelectedAnswer("");
+    setAnswers([]);
+    setScore(0);
+    setCertificateUrl(null);
+  };
+  
+  const renderStep = () => {
+    switch (step) {
+      case "id":
+        return (
+          <Card className="max-w-2xl mx-auto">
+            <CardHeader>
+              <CardTitle className="font-headline text-center flex items-center justify-center gap-2">
+                <User /> Generate Your Student ID
+              </CardTitle>
+              <CardDescription className="text-center">Before you begin, create your official GehGeh University student ID.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleIdCardGeneration} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input id="name" placeholder="e.g., Bayo Adekunle" value={studentName} onChange={e => setStudentName(e.target.value)} required disabled={isGeneratingId} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="photo-desc">Describe Your Desired ID Photo</Label>
+                  <Input id="photo-desc" placeholder="e.g., A wise man with a graduation cap" value={photoDescription} onChange={e => setPhotoDescription(e.target.value)} required disabled={isGeneratingId} />
+                </div>
+                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !photoDescription}>
+                  {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <><Sparkles className="mr-2 h-4 w-4" /> Generate ID</>}
+                </Button>
+              </form>
+              {idCard && (
+                <div className="mt-6 text-center animate-fade-in space-y-4">
+                    <CardTitle>Your ID Card is Ready!</CardTitle>
+                    <Card className="max-w-sm mx-auto bg-slate-800 text-white p-4">
+                         <div className="flex gap-4 items-center">
+                            <Image src={idCard.imageDataUri} alt="Student ID Photo" width={100} height={100} className="rounded-md border-2 border-primary object-cover" />
+                            <div>
+                                <h3 className="font-bold text-lg">{idCard.name}</h3>
+                                <p className="text-sm text-slate-300">GehGeh University</p>
+                                <p className="text-xs text-slate-400">Student ID: {idCard.studentId}</p>
+                            </div>
+                         </div>
+                    </Card>
+                    <Button onClick={() => setStep("select")} className="w-full">
+                        Proceed to Course Selection <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        );
+      case "select":
+        return (
+          <Card className="max-w-2xl mx-auto">
+            <CardHeader>
+              <CardTitle className="font-headline text-center flex items-center justify-center gap-2">
+                <GraduationCap /> Select Your Exam Courses
+              </CardTitle>
+              <CardDescription className="text-center">Choose the subjects you want to be tested on.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {loadingCourses ? <p>Loading courses...</p> : 
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {allCourses.map(course => (
+                    <div key={course.id} className="flex items-center space-x-2 rounded-md border p-4">
+                        <Checkbox 
+                            id={course.id} 
+                            checked={selectedCourses.some(c => c.id === course.id)}
+                            onCheckedChange={() => handleCourseSelection(course.id)}
+                        />
+                        <Label htmlFor={course.id} className="flex-1 cursor-pointer">{course.title}</Label>
+                    </div>
+                ))}
+                </div>
+                }
+            </CardContent>
+            <CardFooter>
+                 <Button onClick={startQuiz} className="w-full" disabled={selectedCourses.length === 0}>
+                    Start Exam ({selectedCourses.length} {selectedCourses.length === 1 ? 'Course' : 'Courses'})
+                 </Button>
+            </CardFooter>
+          </Card>
+        );
+      case "quiz":
+        if(examQuestions.length === 0) return <p>No questions found for the selected courses.</p>
+        const currentQuestion = examQuestions[currentQuestionIndex];
+        return (
+          <Card className="max-w-2xl mx-auto">
+             <CardHeader>
+                <Progress value={(currentQuestionIndex / examQuestions.length) * 100} className="mb-4" />
+                <CardTitle className="font-headline">Question {currentQuestionIndex + 1}/{examQuestions.length}</CardTitle>
+                <CardDescription>{currentQuestion.question}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <RadioGroup value={selectedAnswer} onValueChange={setSelectedAnswer}>
+                {currentQuestion.options.map((option) => (
+                    <div key={option} className="flex items-center space-x-2">
+                        <RadioGroupItem value={option} id={option} />
+                        <Label htmlFor={option} className="cursor-pointer">{option}</Label>
+                    </div>
+                ))}
+                </RadioGroup>
+                <Button onClick={handleSubmitAnswer} disabled={!selectedAnswer || isCorrect !== null} className="w-full">
+                    {isCorrect === null ? 'Submit' : isCorrect ? <CheckCircle /> : <XCircle />}
+                </Button>
+            </CardContent>
+          </Card>
+        );
+      case "result":
+        const percentage = Math.round((score / examQuestions.length) * 100);
+        const passed = percentage >= 70;
+        return (
+          <Card className="max-w-2xl mx-auto text-center">
+            <CardHeader>
+                <CardTitle className="font-headline">Exam Completed!</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <p className="text-xl">You scored {score} out of {examQuestions.length}</p>
+                <div className="relative h-32 w-32 mx-auto">
+                    <svg className="w-full h-full" viewBox="0 0 36 36">
+                        <path
+                            d="M18 2.0845
+                            a 15.9155 15.9155 0 0 1 0 31.831
+                            a 15.9155 15.9155 0 0 1 0 -31.831"
+                            fill="none"
+                            stroke={passed ? "hsl(var(--primary))" : "hsl(var(--destructive))"}
+                            strokeWidth="2.5"
+                            strokeDasharray={`${percentage}, 100`}
+                        />
+                    </svg>
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-bold">{percentage}%</div>
+                </div>
+                {passed ? (
+                     <p className="text-green-600 font-semibold">Congratulations! You have passed.</p>
+                ) : (
+                    <p className="text-destructive font-semibold">You did not pass. Please review the material and try again.</p>
+                )}
+                {passed && !certificateUrl && (
+                     <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
+                        {isGeneratingCertificate ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Certificate...</> : <><Award className="mr-2 h-4 w-4" /> Generate Certificate</>}
+                    </Button>
+                )}
+                {certificateUrl && (
+                    <div className="animate-fade-in space-y-4">
+                        <CardTitle>Your Official Certificate</CardTitle>
+                        <Image src={certificateUrl} alt="Certificate" width={800} height={600} className="rounded-lg border shadow-lg" />
+                    </div>
+                )}
+            </CardContent>
+            <CardFooter className="flex-col gap-4">
+                 <Button onClick={restartExam}>Take Another Exam</Button>
+                 <Button variant="outline" asChild><a href={certificateUrl ?? ''} download="GehGeh-University-Certificate.png">Download Certificate</a></Button>
+            </CardFooter>
+          </Card>
+        );
+    }
+  };
 
   return (
     <div className="container py-12 md:py-16 animate-fade-in">
         <div className="mb-12 text-center">
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Test Your Wisdom</h1>
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">University Examination</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            See how much you have been impacted by GehGeh
+              Prove your wisdom and understanding.
             </p>
         </div>
-
-        <Card className="max-w-2xl mx-auto">
-            {showResult ? (
-                <CardContent className="pt-6 text-center">
-                    <CardTitle className="mb-4">Exam Completed!</CardTitle>
-                    <p className="text-xl mb-4">You scored {score} out of {examQuestions.length}</p>
-                    <Button onClick={restartExam}>Try Again</Button>
-                </CardContent>
-            ) : (
-                <>
-                <CardHeader>
-                    <CardTitle className="font-headline">Question {currentQuestion + 1}/{examQuestions.length}</CardTitle>
-                    <CardDescription>{examQuestions[currentQuestion].question}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <RadioGroup value={selectedAnswer} onValueChange={setSelectedAnswer}>
-                    {examQuestions[currentQuestion].options.map((option) => (
-                        <div key={option} className="flex items-center space-x-2">
-                            <RadioGroupItem value={option} id={option} />
-                            <Label htmlFor={option} className="cursor-pointer">{option}</Label>
-                        </div>
-                    ))}
-                    </RadioGroup>
-                    <Button onClick={handleNext} disabled={!selectedAnswer || isCorrect !== null} className="w-full">
-                        {isCorrect === null ? 'Submit' : isCorrect ? <CheckCircle /> : <XCircle />}
-                    </Button>
-                </CardContent>
-                </>
-            )}
-        </Card>
+        {renderStep()}
     </div>
   );
 }
