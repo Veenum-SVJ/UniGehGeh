@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -48,6 +48,9 @@ export default function AdminMediaPage() {
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [courseTitles, setCourseTitles] = useState<string[]>([]);
+    
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [replacingItem, setReplacingItem] = useState<MediaItem | null>(null);
 
 
     useEffect(() => {
@@ -83,6 +86,18 @@ export default function AdminMediaPage() {
         }
     }, [mediaItems]);
 
+    const handleReplaceClick = (item: MediaItem) => {
+        setReplacingItem(item);
+        fileInputRef.current?.click();
+    };
+
+    const handleReplaceFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file && replacingItem) {
+            handleUpload(e, true, replacingItem);
+        }
+    };
+
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -90,9 +105,17 @@ export default function AdminMediaPage() {
         }
     };
 
-    const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
+    const handleUpload = async (e: React.FormEvent<HTMLFormElement> | React.ChangeEvent<HTMLInputElement>, isReplacement = false, itemToReplace?: MediaItem) => {
         e.preventDefault();
-        if (!selectedFile || !newMediaTitle || !newMediaLocation) {
+        
+        const fileToUpload = isReplacement ? (e.target as HTMLInputElement).files?.[0] : selectedFile;
+
+        if (!fileToUpload) {
+            toast({ title: "No file selected", variant: "destructive" });
+            return;
+        }
+        
+        if (!isReplacement && (!newMediaTitle || !newMediaLocation)) {
              toast({
                 title: "Missing Information",
                 description: "Please fill out all fields and select a file.",
@@ -104,8 +127,8 @@ export default function AdminMediaPage() {
         setIsUploading(true);
         setUploadProgress(0);
 
-        const storageRef = ref(storage, `media/${Date.now()}-${selectedFile.name}`);
-        const uploadTask = uploadBytesResumable(storageRef, selectedFile);
+        const storageRef = ref(storage, `media/${Date.now()}-${fileToUpload.name}`);
+        const uploadTask = uploadBytesResumable(storageRef, fileToUpload);
 
         uploadTask.on('state_changed',
             (snapshot) => {
@@ -123,27 +146,42 @@ export default function AdminMediaPage() {
             },
             () => {
                 getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-                    const newMedia: MediaItem = {
-                        title: newMediaTitle,
-                        type: selectedFile.type.startsWith("image/") ? "Image" : selectedFile.type.startsWith("video/") ? "Video" : "File",
-                        location: newMediaLocation,
-                        url: downloadURL
-                    };
+                    if (isReplacement && itemToReplace) {
+                        setMediaItems(prev => prev.map(item => 
+                            item.title === itemToReplace.title 
+                            ? { ...item, url: downloadURL, type: fileToUpload.type.startsWith("image/") ? "Image" : fileToUpload.type.startsWith("video/") ? "Video" : "File" } 
+                            : item
+                        ));
+                         toast({
+                            title: "Media Replaced!",
+                            description: `"${itemToReplace.title}" has been updated.`,
+                        });
+                        setReplacingItem(null);
 
-                    setMediaItems(prevItems => [newMedia, ...prevItems]);
+                    } else {
+                        const newMedia: MediaItem = {
+                            title: newMediaTitle,
+                            type: fileToUpload.type.startsWith("image/") ? "Image" : fileToUpload.type.startsWith("video/") ? "Video" : "File",
+                            location: newMediaLocation,
+                            url: downloadURL
+                        };
 
-                    toast({
-                      title: "Upload Successful!",
-                      description: `"${newMediaTitle}" has been added to the library.`,
-                    });
+                        setMediaItems(prevItems => [newMedia, ...prevItems]);
 
-                    // Reset form
-                    setNewMediaTitle("");
-                    setNewMediaLocation("");
-                    setSelectedFile(null);
+                        toast({
+                          title: "Upload Successful!",
+                          description: `"${newMediaTitle}" has been added to the library.`,
+                        });
+
+                        // Reset form
+                        setNewMediaTitle("");
+                        setNewMediaLocation("");
+                        setSelectedFile(null);
+                        const form = (e.target as HTMLFormElement);
+                        if (form.reset) form.reset();
+                    }
+                    
                     setIsUploading(false);
-                    const form = e.target as HTMLFormElement;
-                    form.reset();
                 });
             }
         );
@@ -183,6 +221,13 @@ export default function AdminMediaPage() {
                 <h1 className="text-2xl font-bold font-headline">Media Library</h1>
                 <p className="text-muted-foreground">'Arrange your files, make sense!' - Manage all your site's media assets here.</p>
             </div>
+            
+            <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={handleReplaceFileChange}
+            />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2">
@@ -235,7 +280,7 @@ export default function AdminMediaPage() {
                                                                 <DialogTrigger asChild>
                                                                     <DropdownMenuItem onSelect={() => handleEdit(item)}>Edit</DropdownMenuItem>
                                                                 </DialogTrigger>
-                                                                <DropdownMenuItem onClick={() => toast({ title: "Replace Media", description: "This would open the file browser."})}>Replace</DropdownMenuItem>
+                                                                <DropdownMenuItem onSelect={() => handleReplaceClick(item)}>Replace</DropdownMenuItem>
                                                                 <AlertDialogTrigger asChild>
                                                                     <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
                                                                 </AlertDialogTrigger>
