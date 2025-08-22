@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, CheckCircle, XCircle, Award, User, GraduationCap, ArrowRight, UploadCloud, X } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Award, User, GraduationCap, ArrowRight, UploadCloud, X, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, DocumentData, writeBatch, doc } from "firebase/firestore";
@@ -18,6 +18,8 @@ import { Progress } from "@/components/ui/progress";
 import { Certificate } from "@/components/certificate";
 import { Logo } from "@/components/logo";
 import { initialCourses } from "@/lib/courses";
+import { toPng } from 'html-to-image';
+
 
 type Question = {
   question: string;
@@ -35,6 +37,8 @@ type ExamStep = "id" | "select" | "quiz" | "result";
 
 export default function ExamPage() {
   const { toast } = useToast();
+  const idCardRef = useRef<HTMLDivElement>(null);
+  const certificateRef = useRef<HTMLDivElement>(null);
 
   // Overall state
   const [step, setStep] = useState<ExamStep>("id");
@@ -70,9 +74,9 @@ export default function ExamPage() {
       try {
         const coursesCollection = collection(db, "courses");
         const querySnapshot = await getDocs(coursesCollection);
-        let fetchedCourses: DocumentData[];
+        let fetchedCourses: DocumentData[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-        if (querySnapshot.empty) {
+        if (fetchedCourses.length === 0) {
             console.log("No courses found on exam page, seeding initial data...");
             const batch = writeBatch(db);
             initialCourses.forEach(course => {
@@ -82,15 +86,14 @@ export default function ExamPage() {
             await batch.commit();
             console.log("Initial data seeded from exam page.");
             fetchedCourses = initialCourses;
-        } else {
-            fetchedCourses = querySnapshot.docs.map(doc => doc.data());
         }
 
-        const courses = fetchedCourses as Course[];
-        setAllCourses(courses.filter(c => c.exam && c.exam.length > 0)); // Only include courses with exams
+        const courses = fetchedCourses.filter(c => c.exam && c.exam.length > 0) as Course[];
+        setAllCourses(courses);
       } catch (error) {
         console.error("Failed to fetch courses:", error);
         toast({ title: "Error", description: "Could not load courses.", variant: "destructive" });
+        setAllCourses(initialCourses.filter(c => c.exam && c.exam.length > 0) as Course[]);
       } finally {
         setLoadingCourses(false);
       }
@@ -193,6 +196,24 @@ export default function ExamPage() {
     }, 2000);
   }
 
+  const handleDownloadIdCard = () => {
+    if (!idCardRef.current) return;
+    toPng(idCardRef.current, { cacheBust: true })
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = `UNIGEHGEH-ID-Card-${studentName.replace(/\s+/g, '-')}.png`;
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((err) => {
+        console.error(err);
+        toast({ title: "Error", description: "Could not download ID card.", variant: "destructive" });
+      });
+  };
+  
+  const handleDownloadCertificate = () => {
+    window.print();
+  };
 
   const restartExam = () => {
     setStep("id");
@@ -259,25 +280,32 @@ export default function ExamPage() {
               {idCard && (
                 <div className="mt-6 text-center animate-fade-in space-y-4">
                     <CardTitle>Your ID Card is Ready!</CardTitle>
-                    <Card className="w-64 mx-auto bg-white text-black p-4 border-2 border-primary/50 shadow-lg flex flex-col items-center gap-4 rounded-xl">
-                        <div className="text-center">
-                            <Logo />
-                        </div>
-                        <Image src={idCard.imageDataUri} alt="Student ID Photo" width={150} height={150} className="rounded-lg border-4 border-primary object-cover aspect-square" />
-                        <div className="text-center space-y-1">
-                            <h3 className="font-bold text-xl">{idCard.name}</h3>
-                            <p className="text-sm text-slate-600">Level: {idCard.level}</p>
-                            <p className="text-sm text-slate-600 font-mono">Matric No: {idCard.matricNumber}</p>
-                        </div>
-                         <div className="text-center mt-2">
-                             <p className="font-signature text-3xl text-slate-800">{idCard.name}</p>
-                             <hr className="border-slate-500"/>
-                             <p className="text-xs text-slate-500">Signature</p>
-                         </div>
-                    </Card>
-                    <Button onClick={() => setStep("select")} className="w-full">
-                        Proceed to Course Selection <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
+                    <div ref={idCardRef}>
+                        <Card className="w-64 mx-auto bg-white text-black p-4 border-2 border-primary/50 shadow-lg flex flex-col items-center gap-4 rounded-xl">
+                            <div className="text-center">
+                                <Logo />
+                            </div>
+                            <Image src={idCard.imageDataUri} alt="Student ID Photo" width={150} height={150} className="rounded-lg border-4 border-primary object-cover aspect-square" />
+                            <div className="text-center space-y-1">
+                                <h3 className="font-bold text-xl">{idCard.name}</h3>
+                                <p className="text-sm text-slate-600">Level: {idCard.level}</p>
+                                <p className="text-sm text-slate-600 font-mono">Matric No: {idCard.matricNumber}</p>
+                            </div>
+                             <div className="text-center mt-2">
+                                 <p className="font-signature text-3xl text-slate-800">{idCard.name}</p>
+                                 <hr className="border-slate-500"/>
+                                 <p className="text-xs text-slate-500">Signature</p>
+                             </div>
+                        </Card>
+                    </div>
+                    <div className="flex gap-4 justify-center">
+                        <Button onClick={handleDownloadIdCard} variant="outline">
+                            <Download className="mr-2 h-4 w-4" /> Download ID
+                        </Button>
+                        <Button onClick={() => setStep("select")} >
+                            Proceed to Exam <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </div>
                 </div>
               )}
             </CardContent>
@@ -293,7 +321,14 @@ export default function ExamPage() {
               <CardDescription className="text-center">Choose the subjects you want to be tested on.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                {loadingCourses ? <p>Loading courses...</p> : 
+                {loadingCourses ? (
+                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <p>Loading courses...</p>
+                    </div>
+                ) : allCourses.length === 0 ? (
+                    <p className="text-center text-muted-foreground">No exam courses available at the moment.</p>
+                ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {allCourses.map(course => (
                     <div key={course.id} className="flex items-center space-x-2 rounded-md border p-4">
@@ -306,10 +341,10 @@ export default function ExamPage() {
                     </div>
                 ))}
                 </div>
-                }
+                )}
             </CardContent>
             <CardFooter>
-                 <Button onClick={startQuiz} className="w-full" disabled={selectedCourses.length === 0}>
+                 <Button onClick={startQuiz} className="w-full" disabled={selectedCourses.length === 0 || loadingCourses}>
                     Start Exam ({selectedCourses.length} {selectedCourses.length === 1 ? 'Course' : 'Courses'})
                  </Button>
             </CardFooter>
@@ -377,18 +412,24 @@ export default function ExamPage() {
                 {certificateReady && idCard && (
                     <div className="animate-fade-in space-y-4 pt-4">
                         <CardTitle>Your Official Certificate</CardTitle>
-                        <Certificate 
-                            studentName={idCard.name}
-                            courses={selectedCourses.map(c => c.title)}
-                            score={percentage}
-                            date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        />
+                        <div ref={certificateRef}>
+                            <Certificate 
+                                studentName={idCard.name}
+                                courses={selectedCourses.map(c => c.title)}
+                                score={percentage}
+                                date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                            />
+                        </div>
                     </div>
                 )}
             </CardContent>
             <CardFooter className="flex-col gap-4">
                  <Button onClick={restartExam}>Take Another Exam</Button>
-                 {certificateReady && <Button variant="outline" onClick={() => window.print()}>Download Certificate</Button>}
+                 {certificateReady && (
+                    <Button variant="outline" onClick={handleDownloadCertificate}>
+                        <Download className="mr-2 h-4 w-4" /> Download Certificate
+                    </Button>
+                 )}
             </CardFooter>
           </Card>
         );
@@ -403,7 +444,9 @@ export default function ExamPage() {
               Prove your wisdom and understanding.
             </p>
         </div>
-        {renderStep()}
+        <div className="printable-area">
+            {renderStep()}
+        </div>
     </div>
   );
 }

@@ -48,26 +48,24 @@ export default function CoursesPage() {
 
   useEffect(() => {
     async function getCourses() {
-        const coursesCollection = collection(db, "courses");
-        const querySnapshot = await getDocs(coursesCollection);
-
-        let fetchedCourses: DocumentData[];
-
-        if (querySnapshot.empty) {
-            console.log("No courses found, seeding initial data from courses page...");
-            const batch = writeBatch(db);
-            initialCourses.forEach(course => {
-                const courseRef = doc(db, "courses", course.id);
-                batch.set(courseRef, course);
-            });
-            await batch.commit();
-            console.log("Initial data seeded.");
-            fetchedCourses = initialCourses;
-        } else {
-            fetchedCourses = querySnapshot.docs.map(doc => doc.data());
-        }
-
+        setLoading(true);
         try {
+            const coursesCollection = collection(db, "courses");
+            const querySnapshot = await getDocs(coursesCollection);
+            let fetchedCourses: DocumentData[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+            if (fetchedCourses.length === 0) {
+                console.log("No courses found, seeding initial data from courses page...");
+                const batch = writeBatch(db);
+                initialCourses.forEach(course => {
+                    const courseRef = doc(db, "courses", course.id);
+                    batch.set(courseRef, course);
+                });
+                await batch.commit();
+                console.log("Initial data seeded.");
+                fetchedCourses = initialCourses;
+            }
+
             const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
             const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
             
@@ -78,8 +76,9 @@ export default function CoursesPage() {
             setCourses(coursesWithImages);
 
         } catch (error) {
-            console.error("Failed to load media for courses", error);
-            setCourses(fetchedCourses as Course[]);
+            console.error("Failed to load courses or media", error);
+            // Fallback to initial courses if there's an error
+            setCourses(initialCourses as Course[]);
         } finally {
             setLoading(false);
         }
