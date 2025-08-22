@@ -38,40 +38,13 @@ const generateCertificateFlow = ai.defineFlow(
   },
   async (input) => {
     
-    const courseList = input.courses.map(course => `- ${course}`).join('\n');
-
-    const prompt = `
-      Generate an image of a professional, official-looking certificate of achievement for GehGeh University.
-      
-      The design should be elegant and formal, with a border. It should prominently feature the "GehGeh University" name and logo (a stylized 'GU').
-      
-      The certificate must contain the following text, clearly and legibly:
-      
-      "Certificate of Achievement"
-      "This certificate is proudly presented to:"
-      "${input.studentName}"
-      "For successfully completing the following courses with a score of ${input.score}%:"
-      "${courseList}"
-      "Date: ${input.date}"
-      
-      It should also have a space for a signature under "Professor GehGeh, Chancellor".
-      Ensure the layout is balanced and aesthetically pleasing.
-    `;
+    // This flow is now a placeholder as we are using a React component template.
+    // In a real scenario, this could still be used to log certificate generation
+    // or perform other backend tasks.
     
-    const { media } = await ai.generate({
-      model: 'googleai/gemini-2.0-flash-preview-image-generation',
-      prompt: prompt,
-      config: {
-        responseModalities: ['TEXT', 'IMAGE'],
-      },
-    });
-
-    if (!media?.url) {
-        throw new Error('Certificate image generation failed.');
-    }
-
+    // We return an empty string as the frontend handles the display.
     return {
-        certificateDataUri: media.url,
+        certificateDataUri: "",
     };
   }
 );

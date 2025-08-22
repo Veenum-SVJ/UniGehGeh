@@ -9,13 +9,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight, UploadCloud, X } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Award, User, GraduationCap, ArrowRight, UploadCloud, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, DocumentData } from "firebase/firestore";
 import { generateIdCard, GenerateIdCardOutput } from "@/ai/flows/generate-id-card-flow";
-import { generateCertificate, GenerateCertificateInput } from "@/ai/flows/generate-certificate-flow";
 import { Progress } from "@/components/ui/progress";
+import { Certificate } from "@/components/certificate";
 
 type Question = {
   question: string;
@@ -58,7 +58,8 @@ export default function ExamPage() {
   // Step 4: Results
   const [score, setScore] = useState(0);
   const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false);
-  const [certificateUrl, setCertificateUrl] = useState<string | null>(null);
+  const [certificateReady, setCertificateReady] = useState(false);
+
 
   useEffect(() => {
     async function getCourses() {
@@ -166,23 +167,11 @@ export default function ExamPage() {
   const handleGenerateCertificate = async () => {
     if (!idCard) return;
     setIsGeneratingCertificate(true);
-    try {
-      const percentage = (score / examQuestions.length) * 100;
-      const certificateData: GenerateCertificateInput = {
-        studentName: idCard.name,
-        courses: selectedCourses.map(c => c.title),
-        score: percentage,
-        date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
-      };
-      const result = await generateCertificate(certificateData);
-      setCertificateUrl(result.certificateDataUri);
-
-    } catch (error) {
-       console.error("Certificate generation failed:", error);
-       toast({ title: "Error", description: "Could not generate certificate.", variant: "destructive" });
-    } finally {
+    // Simulate generation time
+    setTimeout(() => {
+        setCertificateReady(true);
         setIsGeneratingCertificate(false);
-    }
+    }, 2000);
   }
 
 
@@ -197,7 +186,7 @@ export default function ExamPage() {
     setSelectedAnswer("");
     setAnswers([]);
     setScore(0);
-    setCertificateUrl(null);
+    setCertificateReady(false);
   };
   
   const renderStep = () => {
@@ -240,19 +229,19 @@ export default function ExamPage() {
                     <Input id="photo-upload" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/jpg" required disabled={isGeneratingId} />
                 </div>
                 <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !photoDataUri}>
-                  {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <><Sparkles className="mr-2 h-4 w-4" /> Generate ID</>}
+                  {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <>Generate ID</>}
                 </Button>
               </form>
               {idCard && (
                 <div className="mt-6 text-center animate-fade-in space-y-4">
                     <CardTitle>Your ID Card is Ready!</CardTitle>
-                    <Card className="max-w-sm mx-auto bg-slate-800 text-white p-4">
+                    <Card className="max-w-sm mx-auto bg-slate-800 text-white p-4 border-2 border-primary/50 shadow-lg">
                          <div className="flex gap-4 items-center">
                             <Image src={idCard.imageDataUri} alt="Student ID Photo" width={100} height={100} className="rounded-md border-2 border-primary object-cover" />
-                            <div>
+                            <div className="text-left">
                                 <h3 className="font-bold text-lg">{idCard.name}</h3>
-                                <p className="text-sm text-slate-300">GehGeh University</p>
-                                <p className="text-xs text-slate-400">Student ID: {idCard.studentId}</p>
+                                <p className="text-sm text-slate-300 font-headline">GehGeh University</p>
+                                <p className="text-xs text-slate-400 font-mono">ID: {idCard.studentId}</p>
                             </div>
                          </div>
                     </Card>
@@ -350,21 +339,26 @@ export default function ExamPage() {
                 ) : (
                     <p className="text-destructive font-semibold">You did not pass. Please review the material and try again.</p>
                 )}
-                {passed && !certificateUrl && (
+                {passed && !certificateReady && (
                      <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
-                        {isGeneratingCertificate ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Certificate...</> : <><Award className="mr-2 h-4 w-4" /> Generate Certificate</>}
+                        {isGeneratingCertificate ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Certificate...</> : <><Award className="mr-2 h-4 w-4" /> Get Your Certificate</>}
                     </Button>
                 )}
-                {certificateUrl && (
-                    <div className="animate-fade-in space-y-4">
+                {certificateReady && idCard && (
+                    <div className="animate-fade-in space-y-4 pt-4">
                         <CardTitle>Your Official Certificate</CardTitle>
-                        <Image src={certificateUrl} alt="Certificate" width={800} height={600} className="rounded-lg border shadow-lg" />
+                        <Certificate 
+                            studentName={idCard.name}
+                            courses={selectedCourses.map(c => c.title)}
+                            score={percentage}
+                            date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                        />
                     </div>
                 )}
             </CardContent>
             <CardFooter className="flex-col gap-4">
                  <Button onClick={restartExam}>Take Another Exam</Button>
-                 <Button variant="outline" asChild><a href={certificateUrl ?? ''} download="GehGeh-University-Certificate.png">Download Certificate</a></Button>
+                 {certificateReady && <Button variant="outline" onClick={() => window.print()}>Download Certificate</Button>}
             </CardFooter>
           </Card>
         );
@@ -384,4 +378,3 @@ export default function ExamPage() {
   );
 }
 
-    
