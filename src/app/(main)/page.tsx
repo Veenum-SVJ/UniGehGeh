@@ -8,21 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 // Import the functions you need from the SDKs you need
-import { initializeApp }from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { useEffect } from "react";
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyA65mWX-SrA-UHI6cf_zA7Is1eBTKO2nVo",
-  authDomain: "gehgeh-1dd2e.firebaseapp.com",
-  projectId: "gehgeh-1dd2e",
-  storageBucket: "gehgeh-1dd2e.firebasestorage.app",
-  messagingSenderId: "467130317841",
-  appId: "1:467130317841:web:fb0884e458c8f5cddf05b0",
-  measurementId: "G-WP4C1KVD1G"
-};
+import { app } from "@/lib/firebase";
 
 const sponsors = [
   { name: "Sponsor 1", logoUrl: "https://placehold.co/158x48.png", hint: "company logo" },
@@ -34,8 +22,7 @@ const sponsors = [
 
 export default function HomePage() {
   useEffect(() => {
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
+    // Initialize Firebase Analytics
     if (typeof window !== "undefined") {
       getAnalytics(app);
     }
