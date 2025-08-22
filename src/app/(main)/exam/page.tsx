@@ -198,7 +198,7 @@ export default function ExamPage() {
               <CardTitle className="font-headline text-center flex items-center justify-center gap-2">
                 <User /> Generate Your Student ID
               </CardTitle>
-              <CardDescription className="text-center">Before you begin, create your official GehGeh University student ID.</CardDescription>
+              <CardDescription className="text-center">Before you begin, create your official UniGehGeh student ID.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleIdCardGeneration} className="space-y-4">
@@ -240,7 +240,7 @@ export default function ExamPage() {
                             <Image src={idCard.imageDataUri} alt="Student ID Photo" width={100} height={100} className="rounded-md border-2 border-primary object-cover" />
                             <div className="text-left">
                                 <h3 className="font-bold text-lg">{idCard.name}</h3>
-                                <p className="text-sm text-slate-300 font-headline">GehGeh University</p>
+                                <p className="text-sm text-slate-300 font-headline">UniGehGeh</p>
                                 <p className="text-xs text-slate-400 font-mono">ID: {idCard.studentId}</p>
                             </div>
                          </div>
@@ -377,4 +377,3 @@ export default function ExamPage() {
     </div>
   );
 }
-
