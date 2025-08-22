@@ -37,7 +37,7 @@ const initialCourses = [
   },
   {
     id: "toto-currency",
-    title: "Toto Currency: Relationship Economics",
+    title: "Toto Currency",
     description: "Understand the intricate dynamics of modern relationships. Learn to differentiate genuine connection from transactional interactions and invest your emotions wisely.",
     duration: "8 Weeks",
     icon: "HeartHandshake",
@@ -79,7 +79,7 @@ const initialCourses = [
   },
   {
     id: "opuehnology",
-    title: "Opuehnology: The Study of 'Muguism'",
+    title: "Opuehnology",
     description: "A critical analysis of foolishness and how to avoid it. Develop sharp discernment to identify and protect yourself from scams, bad advice, and deceptive individuals.",
     duration: "8 Weeks",
     icon: "AlertOctagon",
@@ -120,7 +120,7 @@ const initialCourses = [
     ]
   },
    {
-    id: "baby-mama-escape",
+    id: "baby-mama-escape-route",
     title: "Baby Mama Escape Route",
     description: "A strategic guide to navigating complex personal relationships and ensuring your future is secure. Learn foresight, negotiation, and boundary-setting.",
     duration: "6 Weeks",
@@ -182,6 +182,70 @@ const initialCourses = [
         }
     ]
   },
+  {
+    id: "personal-excellence",
+    title: "Personal Excellence",
+    description: "Unlock your full potential by cultivating discipline, focus, and a growth mindset. This course provides a framework for continuous self-improvement and achieving peak performance.",
+    duration: "10 Weeks",
+    icon: "TrendingUp",
+    videoUrl: "https://placehold.co/600x400.png",
+    videoHint: "person meditating sunrise",
+    exam: [
+        {
+            question: "What is a key pillar of Personal Excellence?",
+            options: ["Inborn talent", "Continuous self-improvement", "External validation", "Luck"],
+            answer: "Continuous self-improvement"
+        }
+    ]
+  },
+  {
+    id: "manipulation-logistics",
+    title: "Manipulation Logistics",
+    description: "Understand the psychology of influence from a defensive perspective. Learn to recognize, resist, and neutralize manipulative tactics in personal and professional environments.",
+    duration: "8 Weeks",
+    icon: "ShieldCheck",
+    videoUrl: "https://placehold.co/600x400.png",
+    videoHint: "chess game",
+    exam: [
+        {
+            question: "What is the primary goal of studying Manipulation Logistics?",
+            options: ["To control others", "To defend against manipulation", "To win arguments", "To sell products"],
+            answer: "To defend against manipulation"
+        }
+    ]
+  },
+  {
+    id: "economics-and-stinginess",
+    title: "Economics and Stinginess",
+    description: "A pragmatic look at financial discipline. Differentiate between being frugal and being destructively stingy. Master the art of resource management for long-term wealth.",
+    duration: "6 Weeks",
+    icon: "BarChart2",
+    videoUrl: "https://placehold.co/600x400.png",
+    videoHint: "person saving money",
+    exam: [
+        {
+            question: "What is the key difference between frugality and stinginess?",
+            options: ["There is no difference", "Frugality is about value, stinginess is about cost", "Frugal people are poor", "Stingy people are rich"],
+            answer: "Frugality is about value, stinginess is about cost"
+        }
+    ]
+  },
+  {
+    id: "how-to-monitor-your-girlfriends",
+    title: "How to Monitor Your Girlfriends",
+    description: "This course is a masterclass in emotional intelligence and situational awareness within relationships, focusing on trust, communication, and recognizing behavioral patterns.",
+    duration: "6 Weeks",
+    icon: "HeartHandshake",
+    videoUrl: "https://placehold.co/600x400.png",
+    videoHint: "couple deep conversation",
+    exam: [
+        {
+            question: "The most effective 'monitoring' in a relationship is based on...?",
+            options: ["Checking their phone", "Open communication and trust", "Following them", "Asking their friends"],
+            answer: "Open communication and trust"
+        }
+    ]
+  }
 ];
 
 const iconComponents: { [key: string]: React.ElementType } = {
