@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight, UploadCloud } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, Award, Sparkles, User, GraduationCap, ArrowRight, UploadCloud, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, DocumentData } from "firebase/firestore";
