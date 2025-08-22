@@ -35,6 +35,12 @@ type Course = {
 
 type ExamStep = "id" | "select" | "quiz" | "result";
 
+type CourseResult = {
+    title: string;
+    grade: string;
+};
+
+
 export default function ExamPage() {
   const { toast } = useToast();
   const idCardRef = useRef<HTMLDivElement>(null);
@@ -63,7 +69,7 @@ export default function ExamPage() {
   const [answers, setAnswers] = useState<string[]>([]);
   
   // Step 4: Results
-  const [score, setScore] = useState(0);
+  const [courseResults, setCourseResults] = useState<CourseResult[]>([]);
   const [isGeneratingCertificate, setIsGeneratingCertificate] = useState(false);
   const [certificateReady, setCertificateReady] = useState(false);
 
@@ -141,47 +147,65 @@ export default function ExamPage() {
   };
 
   const startQuiz = () => {
-    const questions = selectedCourses.flatMap(c => c.exam);
+    const questions = selectedCourses.flatMap(c => 
+        c.exam.map(q => ({...q, courseId: c.id, courseTitle: c.title}))
+    );
     setExamQuestions(questions);
     setAnswers(new Array(questions.length).fill(""));
     setStep("quiz");
   };
 
+  const calculateResults = (finalAnswers: string[]) => {
+      const getGrade = (score: number) => {
+          if (score >= 90) return 'A1';
+          if (score >= 80) return 'B2';
+          if (score >= 70) return 'C3';
+          if (score >= 60) return 'D4';
+          if (score >= 50) return 'E8';
+          return 'F9';
+      }
+
+      const resultsByCourse = selectedCourses.map(course => {
+          const courseQuestions = examQuestions.filter(q => q.courseId === course.id);
+          const courseQuestionIndices = courseQuestions.map(q => examQuestions.indexOf(q));
+          
+          let correct = 0;
+          courseQuestionIndices.forEach(qIndex => {
+              if (finalAnswers[qIndex] === examQuestions[qIndex].answer) {
+                  correct++;
+              }
+          });
+
+          const score = (correct / course.exam.length) * 100;
+          return {
+              title: course.title,
+              grade: getGrade(score),
+          };
+      });
+
+      setCourseResults(resultsByCourse);
+      setStep("result");
+  }
+
   const handleSubmitAnswer = () => {
     if (isCorrect !== null) return;
-    const isAnswerCorrect = selectedAnswer === examQuestions[currentQuestionIndex].answer;
-    
-    setAnswers(prev => {
-        const newAnswers = [...prev];
-        newAnswers[currentQuestionIndex] = selectedAnswer;
-        return newAnswers;
-    });
 
-    if (isAnswerCorrect) {
-      setIsCorrect(true);
-    } else {
-      setIsCorrect(false);
-    }
+    const newAnswers = [...answers];
+    newAnswers[currentQuestionIndex] = selectedAnswer;
+    setAnswers(newAnswers);
+    
+    const isAnswerCorrect = selectedAnswer === examQuestions[currentQuestionIndex].answer;
+    setIsCorrect(isAnswerCorrect);
 
     setTimeout(() => {
       setIsCorrect(null);
       setSelectedAnswer("");
+
       if (currentQuestionIndex < examQuestions.length - 1) {
         setCurrentQuestionIndex(currentQuestionIndex + 1);
       } else {
-        // Exam finished, calculate score
-        const finalScore = answers.reduce((total, ans, index) => {
-            if (ans === examQuestions[index].answer) {
-                 return total + 1;
-            }
-            if(selectedAnswer === examQuestions[index].answer) {
-                 return total + 1;
-            }
-            return total;
-        }, 0);
-        
-        setScore(finalScore);
-        setStep("result");
+        // Exam finished, calculate results
+        calculateResults(newAnswers);
       }
     }, 1500);
   };
@@ -226,7 +250,7 @@ export default function ExamPage() {
     setCurrentQuestionIndex(0);
     setSelectedAnswer("");
     setAnswers([]);
-    setScore(0);
+    setCourseResults([]);
     setCertificateReady(false);
   };
   
@@ -356,53 +380,47 @@ export default function ExamPage() {
         return (
           <Card className="max-w-2xl mx-auto">
              <CardHeader>
-                <Progress value={(currentQuestionIndex / examQuestions.length) * 100} className="mb-4" />
+                <Progress value={((currentQuestionIndex + 1) / examQuestions.length) * 100} className="mb-4" />
                 <CardTitle className="font-headline">Question {currentQuestionIndex + 1}/{examQuestions.length}</CardTitle>
-                <CardDescription>{currentQuestion.question}</CardDescription>
+                <CardDescription className="font-semibold text-lg">{currentQuestion.question}</CardDescription>
+                <p className="text-sm text-muted-foreground">From course: {currentQuestion.courseTitle}</p>
             </CardHeader>
             <CardContent className="space-y-4">
                 <RadioGroup value={selectedAnswer} onValueChange={setSelectedAnswer}>
                 {currentQuestion.options.map((option) => (
-                    <div key={option} className="flex items-center space-x-2">
+                    <div key={option} className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary data-[state=checked]:bg-primary/5">
                         <RadioGroupItem value={option} id={option} />
-                        <Label htmlFor={option} className="cursor-pointer">{option}</Label>
+                        <Label htmlFor={option} className="cursor-pointer flex-1">{option}</Label>
                     </div>
                 ))}
                 </RadioGroup>
                 <Button onClick={handleSubmitAnswer} disabled={!selectedAnswer || isCorrect !== null} className="w-full">
-                    {isCorrect === null ? 'Submit' : isCorrect ? <CheckCircle /> : <XCircle />}
+                    {isCorrect === null ? 'Submit Answer' : isCorrect ? <><CheckCircle /> Correct!</> : <><XCircle /> Incorrect</>}
                 </Button>
             </CardContent>
           </Card>
         );
       case "result":
-        const percentage = Math.round((score / examQuestions.length) * 100);
-        const passed = percentage >= 70;
+        const passed = courseResults.every(r => r.grade !== 'F9');
         return (
           <Card className="max-w-2xl mx-auto text-center">
             <CardHeader>
                 <CardTitle className="font-headline">Exam Completed!</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                <p className="text-xl">You scored {score} out of {examQuestions.length}</p>
-                <div className="relative h-32 w-32 mx-auto">
-                    <svg className="w-full h-full" viewBox="0 0 36 36">
-                        <path
-                            d="M18 2.0845
-                            a 15.9155 15.9155 0 0 1 0 31.831
-                            a 15.9155 15.9155 0 0 1 0 -31.831"
-                            fill="none"
-                            stroke={passed ? "hsl(var(--primary))" : "hsl(var(--destructive))"}
-                            strokeWidth="2.5"
-                            strokeDasharray={`${percentage}, 100`}
-                        />
-                    </svg>
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-bold">{percentage}%</div>
+                 <CardDescription>Here are your results for each course:</CardDescription>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left p-4 border rounded-md">
+                    {courseResults.map(result => (
+                        <div key={result.title} className="flex justify-between items-center p-2 rounded-md bg-muted">
+                            <p className="font-semibold">{result.title}</p>
+                            <p className={`font-bold text-lg ${result.grade === 'F9' ? 'text-destructive' : 'text-primary'}`}>{result.grade}</p>
+                        </div>
+                    ))}
                 </div>
                 {passed ? (
-                     <p className="text-green-600 font-semibold">Congratulations! You have passed.</p>
+                     <p className="text-green-600 font-semibold pt-4">Congratulations! You have passed all your selected courses.</p>
                 ) : (
-                    <p className="text-destructive font-semibold">You did not pass. Please review the material and try again.</p>
+                    <p className="text-destructive font-semibold pt-4">You did not pass all courses. Please review the material and try again.</p>
                 )}
                 {passed && !certificateReady && (
                      <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
@@ -415,8 +433,7 @@ export default function ExamPage() {
                         <div ref={certificateRef}>
                             <Certificate 
                                 studentName={idCard.name}
-                                courses={selectedCourses.map(c => c.title)}
-                                score={percentage}
+                                courseResults={courseResults}
                                 date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                             />
                         </div>
@@ -438,7 +455,7 @@ export default function ExamPage() {
 
   return (
     <div className="container py-12 md:py-16 animate-fade-in">
-        <div className="mb-12 text-center">
+        <div className="mb-12 text-center non-printable">
             <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">University Examination</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
               Prove your wisdom and understanding.
