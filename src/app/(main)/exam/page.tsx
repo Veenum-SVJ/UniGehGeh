@@ -12,11 +12,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, CheckCircle, XCircle, Award, User, GraduationCap, ArrowRight, UploadCloud, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { collection, getDocs, DocumentData, writeBatch, doc } from "firebase/firestore";
 import { generateIdCard, GenerateIdCardOutput } from "@/ai/flows/generate-id-card-flow";
 import { Progress } from "@/components/ui/progress";
 import { Certificate } from "@/components/certificate";
 import { Logo } from "@/components/logo";
+import { initialCourses } from "@/lib/courses";
 
 type Question = {
   question: string;
@@ -69,7 +70,23 @@ export default function ExamPage() {
       try {
         const coursesCollection = collection(db, "courses");
         const querySnapshot = await getDocs(coursesCollection);
-        const courses = querySnapshot.docs.map(doc => doc.data() as Course);
+        let fetchedCourses: DocumentData[];
+
+        if (querySnapshot.empty) {
+            console.log("No courses found on exam page, seeding initial data...");
+            const batch = writeBatch(db);
+            initialCourses.forEach(course => {
+                const courseRef = doc(db, "courses", course.id);
+                batch.set(courseRef, course);
+            });
+            await batch.commit();
+            console.log("Initial data seeded from exam page.");
+            fetchedCourses = initialCourses;
+        } else {
+            fetchedCourses = querySnapshot.docs.map(doc => doc.data());
+        }
+
+        const courses = fetchedCourses as Course[];
         setAllCourses(courses.filter(c => c.exam && c.exam.length > 0)); // Only include courses with exams
       } catch (error) {
         console.error("Failed to fetch courses:", error);
