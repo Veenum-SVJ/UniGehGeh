@@ -7,20 +7,40 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { MoreHorizontal } from "lucide-react"
+import { MoreHorizontal, Loader2 } from "lucide-react"
 import { useAdminSearch } from "@/app/admin/layout";
+import { useToast } from "@/hooks/use-toast";
 
-const users = [
-  { name: "Ada Okoro", email: "ada@example.com", joinDate: "2023-03-15", subscription: "Premium" },
-  { name: "Bayo Adekunle", email: "bayo@example.com", joinDate: "2023-04-01", subscription: "Free" },
-  { name: "Chiamaka Nwosu", email: "chi@example.com", joinDate: "2023-02-20", subscription: "VIP" },
-  { name: "Dele Johnson", email: "dele@example.com", joinDate: "2023-05-10", subscription: "Premium" },
-  { name: "Efe Ojo", email: "efe@example.com", joinDate: "2023-01-05", subscription: "Free" },
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  joinDate: string;
+  subscription: "Premium" | "Free" | "VIP";
+};
+
+const mockUsers = [
+  { id: "1", name: "Ada Okoro", email: "ada@example.com", joinDate: "2023-03-15", subscription: "Premium" },
+  { id: "2", name: "Bayo Adekunle", email: "bayo@example.com", joinDate: "2023-04-01", subscription: "Free" },
+  { id: "3", name: "Chiamaka Nwosu", email: "chi@example.com", joinDate: "2023-02-20", subscription: "VIP" },
+  { id: "4", name: "Dele Johnson", email: "dele@example.com", joinDate: "2023-05-10", subscription: "Premium" },
+  { id: "5", name: "Efe Ojo", email: "efe@example.com", joinDate: "2023-01-05", subscription: "Free" },
 ];
 
 
 export default function AdminUsersPage() {
   const { searchQuery } = useAdminSearch();
+  const { toast } = useToast();
+  const [users, setUsers] = React.useState<User[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    // In a real app, you'd fetch from Firestore. For now, we use mock data.
+    // async function getUsers() { ... }
+    // getUsers();
+    setUsers(mockUsers);
+    setLoading(false);
+  }, [toast]);
 
   const filteredUsers = users.filter(user => 
     user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -49,8 +69,14 @@ export default function AdminUsersPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.length > 0 ? filteredUsers.map((user) => (
-                <TableRow key={user.email}>
+            {loading ? (
+                 <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                        <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+                    </TableCell>
+                </TableRow>
+            ) : filteredUsers.length > 0 ? filteredUsers.map((user) => (
+                <TableRow key={user.id}>
                     <TableCell className="font-medium">{user.name}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>{user.joinDate}</TableCell>

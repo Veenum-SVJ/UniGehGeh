@@ -5,7 +5,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle } from "lucide-react";
+import { MoreHorizontal, PlusCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -13,16 +13,52 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useAdminSearch } from "@/app/admin/layout";
+import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useToast } from "@/hooks/use-toast";
 
 
-const courses = [
-    { title: "Financial Prudence 101", status: "Published", price: "₦50,000", category: "Finance" },
-    { title: "Relationship Wisdom", status: "Draft", price: "₦65,000", category: "Relationships" },
-    { title: "Startup Gist", status: "Published", price: "Free", category: "Entrepreneurship" },
-];
+type Course = {
+  id: string;
+  title: string;
+  status: "Published" | "Draft";
+  price: string;
+  category: string;
+  description: string;
+  videoUrl: string;
+  exam: any[];
+}
 
 export default function AdminCoursesPage() {
   const { searchQuery } = useAdminSearch();
+  const { toast } = useToast();
+  const [courses, setCourses] = React.useState<Course[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [newCourse, setNewCourse] = React.useState({
+      title: "",
+      description: "",
+      videoUrl: "",
+      price: "",
+      category: "",
+  });
+
+  React.useEffect(() => {
+    async function getCourses() {
+      setLoading(true);
+      try {
+        const coursesCollection = collection(db, "courses");
+        const querySnapshot = await getDocs(coursesCollection);
+        const fetchedCourses: Course[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+        setCourses(fetchedCourses);
+      } catch (error) {
+        console.error("Error fetching courses: ", error);
+        toast({ title: "Error", description: "Could not fetch courses from database.", variant: "destructive" });
+      } finally {
+        setLoading(false);
+      }
+    }
+    getCourses();
+  }, [toast]);
 
   const filteredCourses = courses.filter(course => 
     course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -53,15 +89,21 @@ export default function AdminCoursesPage() {
                     </TableRow>
                     </TableHeader>
                     <TableBody>
-                    {filteredCourses.length > 0 ? filteredCourses.map(course => (
-                        <TableRow key={course.title}>
+                    {loading ? (
+                       <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                          <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredCourses.length > 0 ? filteredCourses.map(course => (
+                        <TableRow key={course.id}>
                             <TableCell className="font-medium">{course.title}</TableCell>
                             <TableCell>
                                 <Badge variant={course.status === 'Published' ? 'default' : 'outline'}>
-                                {course.status}
+                                {course.status || 'Draft'}
                                 </Badge>
                             </TableCell>
-                            <TableCell>{course.price}</TableCell>
+                            <TableCell>{course.price ? `₦${Number(course.price).toLocaleString()}` : "Free"}</TableCell>
                             <TableCell>{course.category}</TableCell>
                             <TableCell>
                                 <DropdownMenu>
@@ -127,13 +169,15 @@ export default function AdminCoursesPage() {
                                     <SelectItem value="finance">Finance</SelectItem>
                                     <SelectItem value="relationships">Relationships</SelectItem>
                                     <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
+                                     <SelectItem value="wisdom">Wisdom</SelectItem>
+                                    <SelectItem value="self-improvement">Self-Improvement</SelectItem>
                                 </SelectContent>
                              </Select>
                         </div>
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="exam">Exam Questions</Label>
-                        <Textarea id="exam" placeholder="Question 1...\nQuestion 2..." />
+                        <Label htmlFor="exam">Exam Questions (JSON)</Label>
+                        <Textarea id="exam" placeholder='[{"question":"...", "options":[]...}]' rows={4}/>
                     </div>
                     <div className="flex justify-between gap-2">
                         <Button variant="outline">Preview</Button>

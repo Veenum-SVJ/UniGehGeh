@@ -11,6 +11,7 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, writeBatch, doc, DocumentData } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { initialCourses } from "@/lib/courses";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
 
@@ -78,7 +79,13 @@ export default function CoursesPage() {
         } catch (error) {
             console.error("Failed to load courses or media", error);
             // Fallback to initial courses if there's an error
-            setCourses(initialCourses as Course[]);
+            const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
+            const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
+             const coursesWithImages = initialCourses.map(course => {
+                const media = mediaItems.find(item => item.location === course.title);
+                return { ...course, videoUrl: media?.url || course.videoUrl } as Course;
+            });
+            setCourses(coursesWithImages);
         } finally {
             setLoading(false);
         }
@@ -88,11 +95,30 @@ export default function CoursesPage() {
 
   if (loading) {
     return (
-        <div className="container py-12 md:py-16 text-center">
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Loading Courses...</h1>
+        <div className="container py-12 md:py-16">
+           <div className="mb-12 text-center">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Course Catalog</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-                Please wait while we fetch the latest knowledge.
+              Please wait while we fetch the latest knowledge.
             </p>
+          </div>
+           <div className="grid gap-8 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            {[...Array(6)].map((_, i) => (
+              <Card key={i}>
+                <Skeleton className="h-56 w-full" />
+                <CardHeader>
+                  <Skeleton className="h-8 w-3/4" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6 mt-2" />
+                </CardContent>
+                <CardFooter>
+                  <Skeleton className="h-10 w-full" />
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
         </div>
     )
   }
@@ -110,7 +136,7 @@ export default function CoursesPage() {
         {courses.map((course) => {
           const Icon = iconComponents[course.icon] || BookOpen;
           return (
-            <Card key={course.title} className="flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-2xl">
+            <Card key={course.id} className="flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-2xl">
               <div className="relative">
                 <Image
                   src={course.videoUrl}

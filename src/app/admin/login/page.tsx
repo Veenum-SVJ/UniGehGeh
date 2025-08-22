@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,41 +9,51 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { useAuth } from "@/lib/auth-context";
+import { Loader2 } from "lucide-react";
+
+// This should be stored in a more secure way in a real production app (e.g., environment variables)
+const ADMIN_EMAIL = "admin@unigehgeh.com";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [adminEmail, setAdminEmail] = useState("admin@gehgehu.ng");
-  const [adminPassword, setAdminPassword] = useState("password");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { auth } = useAuth();
 
-  useEffect(() => {
-    const savedEmail = localStorage.getItem("adminEmail");
-    const savedPassword = localStorage.getItem("adminPassword");
-    if (savedEmail) {
-      setAdminEmail(savedEmail);
-    }
-    if (savedPassword) {
-      setAdminPassword(savedPassword);
-    }
-  }, []);
-
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === adminEmail && password === adminPassword) {
+    setLoading(true);
+
+    if (email.toLowerCase() !== ADMIN_EMAIL) {
+        toast({
+            title: "Access Denied",
+            description: "This email address is not authorized for admin access.",
+            variant: "destructive",
+        });
+        setLoading(false);
+        return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
         description: "Welcome back, Admin!",
       });
-      sessionStorage.setItem("isAdminAuthenticated", "true");
       router.push("/admin");
-    } else {
+    } catch (error: any) {
+      console.error("Firebase Auth Error: ", error);
       toast({
         title: "Login Failed",
-        description: "Invalid email or password.",
+        description: error.message || "Invalid email or password.",
         variant: "destructive",
       });
+    } finally {
+        setLoading(false);
     }
   };
 
@@ -51,7 +61,9 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center">
       <Card className="mx-auto max-w-sm w-full">
         <CardHeader className="space-y-4 text-center">
-          <Logo />
+          <div className="flex justify-center">
+            <Logo />
+          </div>
           <CardTitle className="text-2xl font-bold font-headline">Admin Login</CardTitle>
           <CardDescription>
             Enter your credentials to access the dashboard.
@@ -64,10 +76,11 @@ export default function AdminLoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="your@email.com"
+                placeholder="admin@unigehgeh.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
               />
             </div>
             <div className="space-y-2">
@@ -78,10 +91,11 @@ export default function AdminLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
               />
             </div>
-            <Button type="submit" className="w-full">
-              Login
+            <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login"}
             </Button>
           </form>
         </CardContent>

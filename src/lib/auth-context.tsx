@@ -1,3 +1,4 @@
+
 // src/lib/auth-context.tsx
 "use client";
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { app } from './firebase';
 interface AuthContextType {
     currentUser: User | null;
     auth: Auth;
+    loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,12 +29,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const value = {
     currentUser,
-    auth
+    auth,
+    loading
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

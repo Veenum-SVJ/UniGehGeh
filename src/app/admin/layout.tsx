@@ -18,6 +18,7 @@ import {
   PlusCircle,
   LogOut,
   Video,
+  Loader2,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useEffect, createContext, useContext, useState } from "react";
+import { useAuth } from "@/lib/auth-context";
+import { signOut } from "firebase/auth";
 
 // Create a context for the search query
 const AdminSearchContext = createContext({
@@ -52,17 +55,38 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const { auth, currentUser } = useAuth();
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const isAuthenticated = sessionStorage.getItem("isAdminAuthenticated");
-    if (!isAuthenticated && pathname !== "/admin/login") {
-      router.push("/admin/login");
-    }
-  }, [pathname, router]);
+    const checkAuth = () => {
+        // The onAuthStateChanged listener in AuthProvider handles setting currentUser.
+        // We just need to wait for it to be non-null.
+        if (currentUser === null && pathname !== "/admin/login") {
+            router.push("/admin/login");
+        } else {
+            setLoading(false);
+        }
+    };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("isAdminAuthenticated");
-    router.push("/");
+    const unsubscribe = auth.onAuthStateChanged(user => {
+        if (!user && pathname !== "/admin/login") {
+            router.push("/admin/login");
+        } else {
+            setLoading(false);
+        }
+    });
+
+    return () => unsubscribe();
+  }, [pathname, router, auth, currentUser]);
+
+  const handleLogout = async () => {
+    try {
+        await signOut(auth);
+        router.push("/admin/login");
+    } catch (error) {
+        console.error("Logout failed", error);
+    }
   };
 
   if (pathname === "/admin/login") {
@@ -73,6 +97,14 @@ export default function AdminLayout({
         </main>
       </div>
     )
+  }
+
+  if (loading) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          </div>
+      )
   }
 
   const navItems = [
@@ -119,6 +151,7 @@ export default function AdminLayout({
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold">
                 <Logo />
+                 <span className="font-bold">Admin</span>
             </Link>
         </div>
         <div className="flex-1">
@@ -183,13 +216,13 @@ export default function AdminLayout({
                       <Button variant="secondary" size="icon" className="rounded-full">
                           <Avatar className="h-8 w-8">
                               <AvatarImage src="https://placehold.co/40x40.png" />
-                              <AvatarFallback>GO</AvatarFallback>
+                              <AvatarFallback>{currentUser?.email?.charAt(0).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <span className="sr-only">Toggle user menu</span>
                       </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>GehGeh Obruste</DropdownMenuLabel>
+                      <DropdownMenuLabel>{currentUser?.email}</DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem>Settings</DropdownMenuItem>
                       <DropdownMenuItem>Support</DropdownMenuItem>
