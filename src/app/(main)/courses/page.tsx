@@ -1,3 +1,6 @@
+
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, AlertOctagon, TrendingUp, HeartHandshake, Zap, ShieldCheck, Gem, BarChart2, PlayCircle, Clock } from "lucide-react";
@@ -5,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
-import { unstable_noStore as noStore } from 'next/cache';
+import { collection, getDocs, writeBatch, doc, DocumentData } from "firebase/firestore";
+import { useEffect, useState } from "react";
 
+const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
 
 const initialCourses = [
   {
@@ -95,30 +99,77 @@ const iconComponents: { [key: string]: React.ElementType } = {
   Gem,
 };
 
-async function getCourses() {
-    noStore();
-    const coursesCollection = collection(db, "courses");
-    const querySnapshot = await getDocs(coursesCollection);
+type Course = {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  icon: string;
+  videoUrl: string;
+  videoHint: string;
+};
 
-    if (querySnapshot.empty) {
-        console.log("No courses found, seeding initial data...");
-        const batch = writeBatch(db);
-        initialCourses.forEach(course => {
-            const courseRef = doc(db, "courses", course.id);
-            batch.set(courseRef, course);
-        });
-        await batch.commit();
-        console.log("Initial data seeded.");
-        return initialCourses;
+type MediaItem = {
+    location: string;
+    url: string;
+};
+
+
+export default function CoursesPage() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function getCourses() {
+        const coursesCollection = collection(db, "courses");
+        const querySnapshot = await getDocs(coursesCollection);
+
+        let fetchedCourses: DocumentData[];
+
+        if (querySnapshot.empty) {
+            console.log("No courses found, seeding initial data...");
+            const batch = writeBatch(db);
+            initialCourses.forEach(course => {
+                const courseRef = doc(db, "courses", course.id);
+                batch.set(courseRef, course);
+            });
+            await batch.commit();
+            console.log("Initial data seeded.");
+            fetchedCourses = initialCourses;
+        } else {
+            fetchedCourses = querySnapshot.docs.map(doc => doc.data());
+        }
+
+        try {
+            const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
+            const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
+            
+            const coursesWithImages = fetchedCourses.map(course => {
+                const media = mediaItems.find(item => item.location === course.title);
+                return { ...course, videoUrl: media?.url || course.videoUrl } as Course;
+            });
+            setCourses(coursesWithImages);
+
+        } catch (error) {
+            console.error("Failed to load media for courses", error);
+            setCourses(fetchedCourses as Course[]);
+        } finally {
+            setLoading(false);
+        }
     }
-    
-    const courses = querySnapshot.docs.map(doc => doc.data());
-    return courses;
-}
+    getCourses();
+  }, []);
 
-
-export default async function CoursesPage() {
-  const courses = await getCourses();
+  if (loading) {
+    return (
+        <div className="container py-12 md:py-16 text-center">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">Loading Courses...</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+                Please wait while we fetch the latest knowledge.
+            </p>
+        </div>
+    )
+  }
 
   return (
     <div className="container py-12 md:py-16 animate-fade-in">

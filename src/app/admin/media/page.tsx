@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -14,9 +15,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
-import { storage } from "@/lib/firebase";
+import { db, storage } from "@/lib/firebase";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
+import { collection, getDocs, DocumentData } from "firebase/firestore";
 
 
 type MediaItem = {
@@ -45,6 +47,8 @@ export default function AdminMediaPage() {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
+    const [courseTitles, setCourseTitles] = useState<string[]>([]);
+
 
     useEffect(() => {
         try {
@@ -58,6 +62,15 @@ export default function AdminMediaPage() {
             console.error("Failed to parse media from localStorage", error);
             setMediaItems(initialMediaItems);
         }
+
+        async function fetchCourseTitles() {
+            const coursesCollection = collection(db, "courses");
+            const querySnapshot = await getDocs(coursesCollection);
+            const titles = querySnapshot.docs.map(doc => doc.data().title);
+            setCourseTitles(titles);
+        }
+        fetchCourseTitles();
+
     }, []);
 
     useEffect(() => {
@@ -294,8 +307,11 @@ export default function AdminMediaPage() {
                                         <SelectContent>
                                             <SelectItem value="Homepage">Homepage</SelectItem>
                                             <SelectItem value="About Page">About Page</SelectItem>
-                                            <SelectItem value="Courses Page">Courses Page</SelectItem>
                                             <SelectItem value="Forum">Forum</SelectItem>
+                                            <SelectItem value="Other">Other</SelectItem>
+                                            {courseTitles.map(title => (
+                                                <SelectItem key={title} value={title}>{title}</SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -342,5 +358,3 @@ export default function AdminMediaPage() {
         </div>
     );
 }
-
-    
