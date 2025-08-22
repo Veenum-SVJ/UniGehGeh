@@ -15,12 +15,10 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         fontFamily="Poppins, sans-serif"
         fontSize="16"
         fontWeight="bold"
-        fill="hsl(var(--primary))"
       >
-        UNIGEHGEH
+        <tspan fill="hsl(var(--primary))">UNI</tspan>
+        <tspan fill="hsl(var(--foreground))">GEHGEH</tspan>
       </text>
     </svg>
   );
 }
-
-    
