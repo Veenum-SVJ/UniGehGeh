@@ -41,6 +41,7 @@ export default function ExamPage() {
 
   // Step 1: ID Card
   const [studentName, setStudentName] = useState("");
+  const [studentLevel, setStudentLevel] = useState("");
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
   const [isGeneratingId, setIsGeneratingId] = useState(false);
   const [idCard, setIdCard] = useState<GenerateIdCardOutput | null>(null);
@@ -92,11 +93,11 @@ export default function ExamPage() {
 
   const handleIdCardGeneration = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!studentName || !photoDataUri) return;
+    if (!studentName || !studentLevel || !photoDataUri) return;
     setIsGeneratingId(true);
     setIdCard(null);
     try {
-      const result = await generateIdCard({ name: studentName, photoDataUri });
+      const result = await generateIdCard({ name: studentName, level: studentLevel, photoDataUri });
       setIdCard(result);
     } catch (error) {
       console.error(error);
@@ -178,6 +179,7 @@ export default function ExamPage() {
   const restartExam = () => {
     setStep("id");
     setStudentName("");
+    setStudentLevel("");
     setPhotoDataUri(null);
     setIdCard(null);
     setSelectedCourses([]);
@@ -206,6 +208,10 @@ export default function ExamPage() {
                   <Label htmlFor="name">Full Name</Label>
                   <Input id="name" placeholder="e.g., Bayo Adekunle" value={studentName} onChange={e => setStudentName(e.target.value)} required disabled={isGeneratingId} />
                 </div>
+                 <div className="space-y-2">
+                  <Label htmlFor="level">Level</Label>
+                  <Input id="level" placeholder="e.g., 100 Level" value={studentLevel} onChange={e => setStudentLevel(e.target.value)} required disabled={isGeneratingId} />
+                </div>
                 <div className="space-y-2">
                     <Label htmlFor="photo-upload">Upload Your ID Photo</Label>
                     <div className="flex items-center justify-center w-full">
@@ -228,7 +234,7 @@ export default function ExamPage() {
                     </div>
                     <Input id="photo-upload" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/jpg" required disabled={isGeneratingId} />
                 </div>
-                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !photoDataUri}>
+                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !studentLevel || !photoDataUri}>
                   {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <>Generate ID</>}
                 </Button>
               </form>
@@ -238,10 +244,11 @@ export default function ExamPage() {
                     <Card className="max-w-sm mx-auto bg-slate-800 text-white p-4 border-2 border-primary/50 shadow-lg">
                          <div className="flex gap-4 items-center">
                             <Image src={idCard.imageDataUri} alt="Student ID Photo" width={100} height={100} className="rounded-md border-2 border-primary object-cover" />
-                            <div className="text-left">
+                            <div className="text-left space-y-1">
                                 <h3 className="font-bold text-lg">{idCard.name}</h3>
                                 <p className="text-sm text-slate-300 font-headline">UNIGEHGEH</p>
-                                <p className="text-xs text-slate-400 font-mono">ID: {idCard.studentId}</p>
+                                <p className="text-xs text-slate-400">Level: {idCard.level}</p>
+                                <p className="text-xs text-slate-400 font-mono">Matric No: {idCard.matricNumber}</p>
                             </div>
                          </div>
                     </Card>
@@ -377,5 +384,3 @@ export default function ExamPage() {
     </div>
   );
 }
-
-    
