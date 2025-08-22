@@ -48,10 +48,12 @@ export const Certificate: React.FC<CertificateProps> = ({ studentName, courses, 
           <div className="text-center">
             <p className="font-semibold text-lg" style={{ fontFamily: "'Dancing Script', cursive" }}>Professor GehGeh</p>
             <div className="w-full h-px bg-gray-400 mx-auto mt-1"></div>
-            <p className="text-sm text-gray-600">Chancellor, GehGeh University</p>
+            <p className="text-sm text-gray-600">Chancellor, UNIGEHGEH</p>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
+    

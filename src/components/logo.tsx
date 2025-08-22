@@ -17,18 +17,10 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         fontWeight="bold"
         fill="hsl(var(--primary))"
       >
-        Uni
-      </text>
-      <text
-        x="30"
-        y="15"
-        fontFamily="Inter, sans-serif"
-        fontSize="16"
-        fontWeight="normal"
-        fill="hsl(var(--foreground))"
-      >
-        GehGeh
+        UNIGEHGEH
       </text>
     </svg>
   );
 }
+
+    
