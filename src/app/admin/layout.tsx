@@ -47,10 +47,8 @@ export const useAdminSearch = () => useContext(AdminSearchContext);
 
 export default function AdminLayout({
   children,
-  params,
 }: {
   children: React.ReactNode;
-  params: any;
 }) {
   const pathname = usePathname();
   const router = useRouter();
