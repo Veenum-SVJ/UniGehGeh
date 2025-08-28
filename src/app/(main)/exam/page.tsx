@@ -11,8 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, CheckCircle, XCircle, Award, User, GraduationCap, ArrowRight, UploadCloud, X, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { db } from "@/lib/firebase";
-import { collection, getDocs, DocumentData, writeBatch, doc } from "firebase/firestore";
 import { generateIdCard, GenerateIdCardOutput } from "@/ai/flows/generate-id-card-flow";
 import { Progress } from "@/components/ui/progress";
 import { Certificate } from "@/components/certificate";
@@ -25,6 +23,8 @@ type Question = {
   question: string;
   options: string[];
   answer: string;
+  courseId?: string;
+  courseTitle?: string;
 };
 
 type Course = {
@@ -75,37 +75,12 @@ export default function ExamPage() {
 
 
   useEffect(() => {
-    async function getCourses() {
-      setLoadingCourses(true);
-      try {
-        const coursesCollection = collection(db, "courses");
-        const querySnapshot = await getDocs(coursesCollection);
-        let fetchedCourses: DocumentData[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-        if (fetchedCourses.length === 0) {
-            console.log("No courses found on exam page, seeding initial data...");
-            const batch = writeBatch(db);
-            initialCourses.forEach(course => {
-                const courseRef = doc(db, "courses", course.id);
-                batch.set(courseRef, course);
-            });
-            await batch.commit();
-            console.log("Initial data seeded from exam page.");
-            fetchedCourses = initialCourses;
-        }
-
-        const courses = fetchedCourses.filter(c => c.exam && c.exam.length > 0) as Course[];
-        setAllCourses(courses);
-      } catch (error) {
-        console.error("Failed to fetch courses:", error);
-        toast({ title: "Error", description: "Could not load courses.", variant: "destructive" });
-        setAllCourses(initialCourses.filter(c => c.exam && c.exam.length > 0) as Course[]);
-      } finally {
-        setLoadingCourses(false);
-      }
-    }
-    getCourses();
-  }, [toast]);
+    // Load courses from the local file instead of fetching from Firestore
+    setLoadingCourses(true);
+    const coursesWithExams = initialCourses.filter(c => c.exam && c.exam.length > 0) as Course[];
+    setAllCourses(coursesWithExams);
+    setLoadingCourses(false);
+  }, []);
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
