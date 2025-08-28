@@ -17,6 +17,7 @@ import { Certificate } from "@/components/certificate";
 import { Logo } from "@/components/logo";
 import { initialCourses } from "@/lib/courses";
 import { toPng } from 'html-to-image';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 type Question = {
@@ -54,6 +55,8 @@ export default function ExamPage() {
   // Step 1: ID Card
   const [studentName, setStudentName] = useState("");
   const [studentLevel, setStudentLevel] = useState("");
+  const [studentDob, setStudentDob] = useState("");
+  const [studentSex, setStudentSex] = useState("");
   const [photoDataUri, setPhotoDataUri] = useState<string | null>(null);
   const [isGeneratingId, setIsGeneratingId] = useState(false);
   const [idCard, setIdCard] = useState<GenerateIdCardOutput | null>(null);
@@ -95,7 +98,7 @@ export default function ExamPage() {
 
   const handleIdCardGeneration = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!studentName || !studentLevel || !photoDataUri) return;
+    if (!studentName || !studentLevel || !photoDataUri || !studentDob || !studentSex) return;
     setIsGeneratingId(true);
     setIdCard(null);
     try {
@@ -134,9 +137,12 @@ export default function ExamPage() {
       const getGrade = (score: number) => {
           if (score >= 90) return 'A1';
           if (score >= 80) return 'B2';
-          if (score >= 70) return 'C3';
-          if (score >= 60) return 'D4';
-          if (score >= 50) return 'E8';
+          if (score >= 70) return 'B3';
+          if (score >= 60) return 'C4';
+          if (score >= 50) return 'C5';
+          if (score >= 45) return 'C6';
+          if (score >= 40) return 'D7';
+          if (score >= 35) return 'E8';
           return 'F9';
       }
 
@@ -218,6 +224,8 @@ export default function ExamPage() {
     setStep("id");
     setStudentName("");
     setStudentLevel("");
+    setStudentDob("");
+    setStudentSex("");
     setPhotoDataUri(null);
     setIdCard(null);
     setSelectedCourses([]);
@@ -250,6 +258,24 @@ export default function ExamPage() {
                   <Label htmlFor="level">Level</Label>
                   <Input id="level" placeholder="e.g., 100 Level" value={studentLevel} onChange={e => setStudentLevel(e.target.value)} required disabled={isGeneratingId} />
                 </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="dob">Date of Birth</Label>
+                    <Input id="dob" type="date" value={studentDob} onChange={e => setStudentDob(e.target.value)} required disabled={isGeneratingId} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sex">Sex</Label>
+                    <Select onValueChange={setStudentSex} value={studentSex} required disabled={isGeneratingId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select sex" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Male">Male</SelectItem>
+                        <SelectItem value="Female">Female</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
                 <div className="space-y-2">
                     <Label htmlFor="photo-upload">Upload Your ID Photo</Label>
                     <div className="flex items-center justify-center w-full">
@@ -272,7 +298,7 @@ export default function ExamPage() {
                     </div>
                     <Input id="photo-upload" type="file" className="hidden" onChange={handleFileChange} accept="image/png, image/jpeg, image/jpg" required disabled={isGeneratingId} />
                 </div>
-                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !studentLevel || !photoDataUri}>
+                <Button type="submit" className="w-full" disabled={isGeneratingId || !studentName || !studentLevel || !photoDataUri || !studentDob || !studentSex}>
                   {isGeneratingId ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating...</> : <>Generate ID</>}
                 </Button>
               </form>
@@ -409,7 +435,11 @@ export default function ExamPage() {
                             <Certificate 
                                 studentName={idCard.name}
                                 courseResults={courseResults}
-                                date={new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                matricNumber={idCard.matricNumber}
+                                studentPhoto={idCard.imageDataUri}
+                                dob={studentDob}
+                                sex={studentSex}
+                                session={new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
                             />
                         </div>
                     </div>

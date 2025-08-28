@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Logo } from './logo';
-import { Award } from 'lucide-react';
+import Image from 'next/image';
 
 interface CourseResult {
   title: string;
@@ -11,55 +11,104 @@ interface CourseResult {
 interface CertificateProps {
   studentName: string;
   courseResults: CourseResult[];
-  date: string;
+  matricNumber: string;
+  studentPhoto: string;
+  dob: string;
+  sex: string;
+  session: string;
 }
 
-export const Certificate: React.FC<CertificateProps> = ({ studentName, courseResults, date }) => {
+export const Certificate: React.FC<CertificateProps> = ({ studentName, courseResults, matricNumber, studentPhoto, dob, sex, session }) => {
+    
+  const certificateNumber = `CERT-${Math.floor(100000 + Math.random() * 900000)}`;
+
   return (
-    <div className="bg-white text-gray-800 border-4 border-primary/80 rounded-lg shadow-2xl p-8 max-w-2xl mx-auto font-serif relative overflow-hidden">
-      <div className="absolute inset-0 bg-repeat bg-center opacity-5" style={{ backgroundImage: "url('/gu-logo-watermark.svg')" }}></div>
-      <div className="relative z-10">
-        <div className="text-center mb-6">
-          <div className="flex justify-center mb-2">
-             <Logo />
-          </div>
-          <h1 className="font-headline text-4xl font-bold text-primary">Certificate of Achievement</h1>
-          <p className="text-lg text-muted-foreground mt-2">This certificate is proudly presented to</p>
+    <div className="bg-white text-black border-4 border-black rounded-lg shadow-2xl p-6 max-w-3xl mx-auto font-sans relative overflow-hidden" style={{ fontFamily: "'Times New Roman', Times, serif" }}>
+        {/* Watermark */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-10">
+            <Logo className="w-1/2 h-1/2" />
         </div>
 
-        <div className="text-center my-8">
-          <p className="text-5xl font-headline font-extrabold tracking-wider text-gray-900" style={{ fontFamily: "'Dancing Script', cursive" }}>{studentName}</p>
-          <div className="w-1/2 h-px bg-gray-300 mx-auto mt-2"></div>
-        </div>
+        <div className="relative z-10">
+            <div className="text-center mb-4 border-b-2 border-black pb-2">
+                <div className="flex justify-center items-center gap-4">
+                    <Logo className="w-24 h-auto" />
+                    <div>
+                        <h1 className="text-2xl font-extrabold uppercase">GehGeh University of Wisdom and Understanding</h1>
+                        <h2 className="text-lg font-bold uppercase">(UNIGEHGEH)</h2>
+                    </div>
+                </div>
+                <p className="text-md font-semibold mt-2">Certificate of Satirical Achievement</p>
+            </div>
 
-        <div className="text-center mb-8">
-          <p className="text-lg text-muted-foreground">For successfully completing the following courses with distinction:</p>
-          
-          <div className="max-w-lg mx-auto mt-4 text-left">
-             <ul className="space-y-2">
-                 {courseResults.map((result, index) => (
-                    <li key={index} className="flex justify-between items-baseline text-md font-semibold text-gray-700 border-b border-gray-200 pb-1">
-                        <span>{result.title}</span>
-                        <span className="font-bold text-primary">{result.grade}</span>
-                    </li>
-                 ))}
-             </ul>
-          </div>
-        </div>
+            <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="col-span-2 space-y-2 text-sm">
+                    <div className="grid grid-cols-2">
+                        <p className="font-bold">NAME OF STUDENT:</p>
+                        <p className="font-mono">{studentName.toUpperCase()}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                        <p className="font-bold">DATE OF BIRTH:</p>
+                        <p className="font-mono">{new Date(dob).toLocaleDateString('en-GB')}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                        <p className="font-bold">SEX:</p>
+                        <p className="font-mono">{sex.toUpperCase()}</p>
+                    </div>
+                    <div className="grid grid-cols-2">
+                        <p className="font-bold">SESSION / YEAR:</p>
+                        <p className="font-mono">{session.toUpperCase()}</p>
+                    </div>
+                     <div className="grid grid-cols-2">
+                        <p className="font-bold">FACULTY:</p>
+                        <p className="font-mono">STREET SENSE & GEHGEHOLOGY</p>
+                    </div>
+                </div>
+                <div className="flex justify-center items-start">
+                    <div className="w-28 h-36 border-2 border-black p-1 bg-gray-200">
+                        <Image src={studentPhoto} alt="Student Photo" width={112} height={144} className="object-cover w-full h-full" />
+                    </div>
+                </div>
+            </div>
 
-        <div className="flex justify-between items-end mt-12">
-          <div className="text-center">
-             <p className="font-semibold text-lg">{date}</p>
-             <div className="w-full h-px bg-gray-400 mx-auto mt-1"></div>
-             <p className="text-sm text-gray-600">Date Issued</p>
-          </div>
-          <div className="text-center">
-            <p className="font-semibold text-lg" style={{ fontFamily: "'Dancing Script', cursive" }}>Professor GehGeh</p>
-            <div className="w-full h-px bg-gray-400 mx-auto mt-1"></div>
-            <p className="text-sm text-gray-600">Chancellor, UNIGEHGEH</p>
-          </div>
+            <div className="mb-4">
+                <table className="w-full text-sm border-collapse border border-black">
+                    <thead>
+                        <tr className="bg-gray-200">
+                            <th className="border border-black p-1 font-bold">SUBJECT</th>
+                            <th className="border border-black p-1 font-bold">GRADE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {courseResults.map((result, index) => (
+                            <tr key={index}>
+                                <td className="border border-black p-1 font-mono">{result.title.toUpperCase()}</td>
+                                <td className="border border-black p-1 text-center font-mono">{result.grade}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="flex justify-between items-end mt-6 text-sm">
+                <div className="space-y-1">
+                    <p><span className="font-bold">Subjects Recorded:</span> <span className="font-mono">{courseResults.length}</span></p>
+                    <p><span className="font-bold">Matric No:</span> <span className="font-mono">{matricNumber}</span></p>
+                    <p><span className="font-bold">Certificate No:</span> <span className="font-mono">{certificateNumber}</span></p>
+                </div>
+                <div className="text-center">
+                    <p className="font-signature text-2xl" style={{ fontFamily: "'Dancing Script', cursive" }}>O. O. Prosper</p>
+                    <hr className="border-black"/>
+                    <p className="text-xs font-bold">Vice Chancellor of Ojahigo Ogenegehgeh Prosper</p>
+                </div>
+                <div className="w-20 h-20 flex items-center justify-center">
+                    {/* Placeholder for a seal */}
+                     <div className="w-16 h-16 rounded-full border-2 border-black flex items-center justify-center text-xs text-center font-bold">
+                        UNIGEHGEH OFFICIAL SEAL
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
   );
 };
