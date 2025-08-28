@@ -56,7 +56,7 @@ export function MainNav() {
       </nav>
       <div className="hidden items-center gap-4 md:flex">
         <Button asChild variant="ghost">
-          <Link href="/dashboard">Login</Link>
+          <Link href="/login">Login</Link>
         </Button>
         <Button asChild>
           <Link href="/enroll">Get Started</Link>
@@ -83,7 +83,7 @@ export function MainNav() {
               </nav>
               <div className="flex flex-col gap-4">
                  <Button asChild variant="ghost">
-                  <Link href="/dashboard" onClick={closeMobileMenu}>Login</Link>
+                  <Link href="/login" onClick={closeMobileMenu}>Login</Link>
                 </Button>
                 <Button asChild>
                   <Link href="/enroll" onClick={closeMobileMenu}>Get Started</Link>
