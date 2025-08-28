@@ -3,6 +3,7 @@ import { Check, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import Image from "next/image";
 
 const tiers = [
   {
@@ -41,6 +42,12 @@ const tiers = [
     isPopular: false,
   },
 ];
+
+const paymentMethods = [
+    { name: "Paystack", logoUrl: "https://placehold.co/100x40.png", hint: "paystack logo" },
+    { name: "Opay", logoUrl: "https://placehold.co/100x40.png", hint: "opay logo" },
+    { name: "Palmpay", logoUrl: "https://placehold.co/100x40.png", hint: "palmpay logo" },
+]
 
 export default function EnrollPage() {
   return (
@@ -85,6 +92,15 @@ export default function EnrollPage() {
             </CardFooter>
           </Card>
         ))}
+      </div>
+
+      <div className="text-center mb-16">
+          <h3 className="font-headline text-2xl font-bold tracking-tight text-foreground sm:text-3xl mb-4">We Accept</h3>
+          <div className="flex justify-center items-center gap-8">
+              {paymentMethods.map(method => (
+                  <Image key={method.name} src={method.logoUrl} alt={`${method.name} logo`} width={100} height={40} data-ai-hint={method.hint} />
+              ))}
+          </div>
       </div>
       
       <div className="text-center mb-12">
