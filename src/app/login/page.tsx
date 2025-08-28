@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useAuth } from "@/lib/auth-context";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -34,29 +34,12 @@ export default function StudentLoginPage() {
       });
       router.push("/dashboard");
     } catch (error: any) {
-      // If user does not exist, create a new one
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        try {
-            await createUserWithEmailAndPassword(auth, email, password);
-            toast({
-                title: "Account Created!",
-                description: "Welcome to UNIGEHGEH. You're now logged in.",
-            });
-            router.push("/dashboard");
-        } catch (creationError: any) {
-             toast({
-                title: "Login Failed",
-                description: creationError.message || "Invalid email or password.",
-                variant: "destructive",
-            });
-        }
-      } else {
-         toast({
-            title: "Login Failed",
-            description: error.message || "An unexpected error occurred.",
-            variant: "destructive",
-        });
-      }
+      console.error("Login Error: ", error);
+      toast({
+        title: "Login Failed",
+        description: "Invalid credentials. Please ensure you have an active enrollment.",
+        variant: "destructive",
+      });
     } finally {
         setLoading(false);
     }
@@ -73,7 +56,7 @@ export default function StudentLoginPage() {
           <CardDescription>
             Enter your credentials to access your dashboard.
              <br />
-            (New users are automatically registered)
+            Only enrolled students can log in.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -103,7 +86,7 @@ export default function StudentLoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login / Register"}
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login"}
             </Button>
              <Button variant="link" className="w-full" asChild>
                 <Link href="/">Back to Home</Link>
