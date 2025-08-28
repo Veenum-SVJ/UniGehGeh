@@ -203,7 +203,7 @@ export default function ExamPage() {
 
   const handleDownloadIdCard = () => {
     if (!idCardRef.current) return;
-    toPng(idCardRef.current, { cacheBust: true })
+    toPng(idCardRef.current, { cacheBust: true, pixelRatio: 2 })
       .then((dataUrl) => {
         const link = document.createElement('a');
         link.download = `UNIGEHGEH-ID-Card-${studentName.replace(/\s+/g, '-')}.png`;
@@ -217,7 +217,21 @@ export default function ExamPage() {
   };
   
   const handleDownloadCertificate = () => {
-    window.print();
+    if (!certificateRef.current) {
+        toast({ title: "Error", description: "Certificate element not found.", variant: "destructive" });
+        return;
+    };
+    toPng(certificateRef.current, { cacheBust: true, pixelRatio: 2 })
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = `UNIGEHGEH-Certificate-of-Achievement.png`;
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((err) => {
+        console.error("Certificate download failed", err);
+        toast({ title: "Error", description: "Could not download certificate.", variant: "destructive" });
+      });
   };
 
   const restartExam = () => {
@@ -241,7 +255,7 @@ export default function ExamPage() {
     switch (step) {
       case "id":
         return (
-          <Card className="max-w-2xl mx-auto">
+          <Card className="max-w-2xl mx-auto non-printable">
             <CardHeader>
               <CardTitle className="font-headline text-center flex items-center justify-center gap-2">
                 <User /> Generate Your Student ID
@@ -338,7 +352,7 @@ export default function ExamPage() {
         );
       case "select":
         return (
-          <Card className="max-w-2xl mx-auto">
+          <Card className="max-w-2xl mx-auto non-printable">
             <CardHeader>
               <CardTitle className="font-headline text-center flex items-center justify-center gap-2">
                 <GraduationCap /> Select Your Exam Courses
@@ -376,10 +390,10 @@ export default function ExamPage() {
           </Card>
         );
       case "quiz":
-        if(examQuestions.length === 0) return <p>No questions found for the selected courses.</p>
+        if(examQuestions.length === 0) return <p className="non-printable">No questions found for the selected courses.</p>
         const currentQuestion = examQuestions[currentQuestionIndex];
         return (
-          <Card className="max-w-2xl mx-auto">
+          <Card className="max-w-2xl mx-auto non-printable">
              <CardHeader>
                 <Progress value={((currentQuestionIndex + 1) / examQuestions.length) * 100} className="mb-4" />
                 <CardTitle className="font-headline">Question {currentQuestionIndex + 1}/{examQuestions.length}</CardTitle>
@@ -404,56 +418,58 @@ export default function ExamPage() {
       case "result":
         const passed = courseResults.every(r => r.grade !== 'F9');
         return (
-          <Card className="max-w-2xl mx-auto text-center">
-            <CardHeader>
-                <CardTitle className="font-headline">Exam Completed!</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 <CardDescription>Here are your results for each course:</CardDescription>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left p-4 border rounded-md">
-                    {courseResults.map(result => (
-                        <div key={result.title} className="flex justify-between items-center p-2 rounded-md bg-muted">
-                            <p className="font-semibold">{result.title}</p>
-                            <p className={`font-bold text-lg ${result.grade === 'F9' ? 'text-destructive' : 'text-primary'}`}>{result.grade}</p>
-                        </div>
-                    ))}
-                </div>
-                {passed ? (
-                     <p className="text-green-600 font-semibold pt-4">Congratulations! You have passed all your selected courses.</p>
-                ) : (
-                    <p className="text-destructive font-semibold pt-4">You did not pass all courses. Please review the material and try again.</p>
-                )}
-                {passed && !certificateReady && (
-                     <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
-                        {isGeneratingCertificate ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Certificate...</> : <><Award className="mr-2 h-4 w-4" /> Get Your Certificate</>}
-                    </Button>
-                )}
-                {certificateReady && idCard && (
-                    <div className="animate-fade-in space-y-4 pt-4">
-                        <CardTitle>Your Official Certificate</CardTitle>
-                        <div ref={certificateRef}>
-                            <Certificate 
-                                studentName={idCard.name}
-                                courseResults={courseResults}
-                                matricNumber={idCard.matricNumber}
-                                studentPhoto={idCard.imageDataUri}
-                                dob={studentDob}
-                                sex={studentSex}
-                                session={new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
-                            />
-                        </div>
+          <div className="space-y-6">
+            <Card className="max-w-2xl mx-auto text-center non-printable">
+                <CardHeader>
+                    <CardTitle className="font-headline">Exam Completed!</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <CardDescription>Here are your results for each course:</CardDescription>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left p-4 border rounded-md">
+                        {courseResults.map(result => (
+                            <div key={result.title} className="flex justify-between items-center p-2 rounded-md bg-muted">
+                                <p className="font-semibold">{result.title}</p>
+                                <p className={`font-bold text-lg ${result.grade === 'F9' ? 'text-destructive' : 'text-primary'}`}>{result.grade}</p>
+                            </div>
+                        ))}
                     </div>
-                )}
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
-                 <Button onClick={restartExam}>Take Another Exam</Button>
-                 {certificateReady && (
-                    <Button variant="outline" onClick={handleDownloadCertificate}>
-                        <Download className="mr-2 h-4 w-4" /> Download Certificate
-                    </Button>
-                 )}
-            </CardFooter>
-          </Card>
+                    {passed ? (
+                        <p className="text-green-600 font-semibold pt-4">Congratulations! You have passed all your selected courses.</p>
+                    ) : (
+                        <p className="text-destructive font-semibold pt-4">You did not pass all courses. Please review the material and try again.</p>
+                    )}
+                    {passed && !certificateReady && (
+                        <Button onClick={handleGenerateCertificate} disabled={isGeneratingCertificate}>
+                            {isGeneratingCertificate ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating Certificate...</> : <><Award className="mr-2 h-4 w-4" /> Get Your Certificate</>}
+                        </Button>
+                    )}
+                </CardContent>
+                 <CardFooter className="flex-col gap-4">
+                    <Button onClick={restartExam}>Take Another Exam</Button>
+                    {certificateReady && (
+                        <Button variant="outline" onClick={handleDownloadCertificate}>
+                            <Download className="mr-2 h-4 w-4" /> Download Certificate
+                        </Button>
+                    )}
+                </CardFooter>
+            </Card>
+
+            {certificateReady && idCard && (
+                <div className="animate-fade-in space-y-4 pt-4 printable-area">
+                     <div ref={certificateRef} className="bg-white">
+                        <Certificate 
+                            studentName={idCard.name}
+                            courseResults={courseResults}
+                            matricNumber={idCard.matricNumber}
+                            studentPhoto={idCard.imageDataUri}
+                            dob={studentDob}
+                            sex={studentSex}
+                            session={new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}
+                        />
+                    </div>
+                </div>
+            )}
+          </div>
         );
     }
   };
@@ -466,7 +482,7 @@ export default function ExamPage() {
               Prove your wisdom and understanding.
             </p>
         </div>
-        <div className="printable-area">
+        <div>
             {renderStep()}
         </div>
     </div>

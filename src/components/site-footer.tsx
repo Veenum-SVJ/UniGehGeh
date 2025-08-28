@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 
 type SocialLink = {
     name: string;
@@ -39,7 +40,11 @@ const defaultSocials: SocialLink[] = [
     },
 ];
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  className?: string;
+}
+
+export function SiteFooter({ className }: SiteFooterProps) {
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>(defaultSocials);
 
   useEffect(() => {
@@ -57,7 +62,7 @@ export function SiteFooter() {
   }, []);
 
   return (
-    <footer className="w-full border-t bg-background">
+    <footer className={cn("w-full border-t bg-background", className)}>
       <div className="container grid grid-cols-1 gap-8 px-4 py-12 md:grid-cols-4 md:px-6">
         <div className="flex flex-col items-start gap-4">
           <Link href="/" className="flex items-center">

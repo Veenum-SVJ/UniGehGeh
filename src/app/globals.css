@@ -97,11 +97,9 @@
 }
 
 @media print {
-    body * {
-        visibility: hidden;
-    }
-    .printable-area, .printable-area * {
-        visibility: visible;
+    body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
     .printable-area {
         position: absolute;
@@ -110,7 +108,7 @@
         width: 100%;
         height: 100%;
     }
-    .non-printable {
-        display: none;
+    .non-printable, .non-printable * {
+        display: none !important;
     }
 }
