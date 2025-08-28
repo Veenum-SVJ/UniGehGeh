@@ -203,7 +203,11 @@ export default function ExamPage() {
 
   const handleDownloadIdCard = () => {
     if (!idCardRef.current) return;
-    toPng(idCardRef.current, { cacheBust: true, pixelRatio: 2 })
+    toPng(idCardRef.current, { 
+      cacheBust: true, 
+      pixelRatio: 2,
+      fetchRequestInit: { mode: 'cors', cache: 'no-cache' }
+     })
       .then((dataUrl) => {
         const link = document.createElement('a');
         link.download = `UNIGEHGEH-ID-Card-${studentName.replace(/\s+/g, '-')}.png`;
@@ -221,7 +225,11 @@ export default function ExamPage() {
         toast({ title: "Error", description: "Certificate element not found.", variant: "destructive" });
         return;
     };
-    toPng(certificateRef.current, { cacheBust: true, pixelRatio: 2 })
+    toPng(certificateRef.current, { 
+      cacheBust: true, 
+      pixelRatio: 2,
+      fetchRequestInit: { mode: 'cors', cache: 'no-cache' }
+    })
       .then((dataUrl) => {
         const link = document.createElement('a');
         link.download = `UNIGEHGEH-Certificate-of-Achievement.png`;
