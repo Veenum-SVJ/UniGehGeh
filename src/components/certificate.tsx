@@ -59,10 +59,6 @@ export const Certificate: React.FC<CertificateProps> = ({ studentName, courseRes
                         <p className="font-bold">SESSION / YEAR:</p>
                         <p className="font-mono">{session.toUpperCase()}</p>
                     </div>
-                     <div className="grid grid-cols-2">
-                        <p className="font-bold">FACULTY:</p>
-                        <p className="font-mono">STREET SENSE & GEHGEHOLOGY</p>
-                    </div>
                 </div>
                 <div className="flex justify-center items-start">
                     <div className="w-28 h-36 border-2 border-black p-1 bg-gray-200">
