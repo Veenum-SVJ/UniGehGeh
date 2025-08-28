@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth } from "@/lib/auth-context";
 import { Loader2 } from "lucide-react";
 
@@ -39,6 +39,7 @@ export default function AdminLoginPage() {
     }
 
     try {
+      // First, try to sign in
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
@@ -46,12 +47,31 @@ export default function AdminLoginPage() {
       });
       router.push("/admin");
     } catch (error: any) {
-      console.error("Firebase Auth Error: ", error);
-      toast({
-        title: "Login Failed",
-        description: error.message || "Invalid email or password.",
-        variant: "destructive",
-      });
+        // If sign-in fails because the user doesn't exist, try to create the user
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found') {
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                toast({
+                    title: "Admin Account Created",
+                    description: "Your admin account has been created. Welcome!",
+                });
+                router.push("/admin");
+            } catch (creationError: any) {
+                console.error("Firebase Admin Creation Error: ", creationError);
+                toast({
+                    title: "Login Failed",
+                    description: creationError.message || "An unexpected error occurred during account creation.",
+                    variant: "destructive",
+                });
+            }
+        } else {
+            console.error("Firebase Auth Error: ", error);
+            toast({
+                title: "Login Failed",
+                description: error.message || "Invalid email or password.",
+                variant: "destructive",
+            });
+        }
     } finally {
         setLoading(false);
     }
