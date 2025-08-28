@@ -69,7 +69,7 @@ export default function AdminSettingsPage() {
         if (savedEmail) {
             setEmail(savedEmail);
         } else {
-            setEmail("admin@gehgehu.ng");
+            setEmail("admin@unigehgeh.ng");
         }
     }, []);
 

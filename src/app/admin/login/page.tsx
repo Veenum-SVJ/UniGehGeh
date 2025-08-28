@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth-context";
 import { Loader2 } from "lucide-react";
 
 // This should be stored in a more secure way in a real production app (e.g., environment variables)
-const ADMIN_EMAIL = "admin@unigehgeh.com";
+const ADMIN_EMAIL = "admin@unigehgeh.ng";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
