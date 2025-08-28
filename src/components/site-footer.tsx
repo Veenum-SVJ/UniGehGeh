@@ -110,5 +110,3 @@ export function SiteFooter({ className }: SiteFooterProps) {
     </footer>
   );
 }
-
-    
