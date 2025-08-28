@@ -7,11 +7,9 @@ import { BookOpen, AlertOctagon, TrendingUp, HeartHandshake, Zap, ShieldCheck, G
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { db } from "@/lib/firebase";
-import { collection, getDocs, writeBatch, doc, DocumentData } from "firebase/firestore";
 import { useEffect, useState } from "react";
-import { initialCourses } from "@/lib/courses";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
 
@@ -46,52 +44,40 @@ type MediaItem = {
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     async function getCourses() {
         setLoading(true);
         try {
-            const coursesCollection = collection(db, "courses");
-            const querySnapshot = await getDocs(coursesCollection);
-            let fetchedCourses: DocumentData[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
-            if (fetchedCourses.length === 0) {
-                console.log("No courses found, seeding initial data from courses page...");
-                const batch = writeBatch(db);
-                initialCourses.forEach(course => {
-                    const courseRef = doc(db, "courses", course.id);
-                    batch.set(courseRef, course);
-                });
-                await batch.commit();
-                console.log("Initial data seeded.");
-                fetchedCourses = initialCourses;
+            const response = await fetch('/api/courses');
+            if (!response.ok) {
+                throw new Error('Failed to fetch courses');
             }
+            const fetchedCourses = await response.json();
 
             const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
             const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
             
-            const coursesWithImages = fetchedCourses.map(course => {
+            const coursesWithImages = fetchedCourses.map((course: Course) => {
                 const media = mediaItems.find(item => item.location === course.title);
-                return { ...course, videoUrl: media?.url || course.videoUrl } as Course;
+                return { ...course, videoUrl: media?.url || course.videoUrl };
             });
             setCourses(coursesWithImages);
 
         } catch (error) {
             console.error("Failed to load courses or media", error);
-            // Fallback to initial courses if there's an error
-            const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
-            const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
-             const coursesWithImages = initialCourses.map(course => {
-                const media = mediaItems.find(item => item.location === course.title);
-                return { ...course, videoUrl: media?.url || course.videoUrl } as Course;
+            toast({
+                title: "Error fetching courses",
+                description: "Could not load course catalog. Please try again later.",
+                variant: "destructive"
             });
-            setCourses(coursesWithImages);
         } finally {
             setLoading(false);
         }
     }
     getCourses();
-  }, []);
+  }, [toast]);
 
   if (loading) {
     return (
