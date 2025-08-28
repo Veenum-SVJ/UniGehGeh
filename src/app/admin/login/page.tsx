@@ -39,7 +39,6 @@ export default function AdminLoginPage() {
     }
 
     try {
-      // First, try to sign in
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
@@ -48,7 +47,7 @@ export default function AdminLoginPage() {
       router.push("/admin");
     } catch (error: any) {
         // If sign-in fails because the user doesn't exist, try to create the user
-        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found') {
+        if (error.code === 'auth/user-not-found') {
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
                 toast({
