@@ -1,0 +1,82 @@
+mutation SeedDatabase @auth(level: USER) {
+  user_upsertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      bio: "A software engineer",
+      createdAt: "2024-01-01T00:00:00Z",
+      displayName: "Bob User",
+      email: "bob@example.com",
+      lastLoginAt: "2024-01-01T00:00:00Z",
+      passwordHash: "somehash",
+      profilePictureUrl: "http://example.com/bob.jpg",
+      username: "bobuser"
+    },
+    {
+      id: "660f9511-f3ac-52e5-b827-557766551111",
+      bio: "A teacher",
+      createdAt: "2024-02-02T00:00:00Z",
+      displayName: "Alice Instructor",
+      email: "alice@example.com",
+      lastLoginAt: "2024-02-02T00:00:00Z",
+      passwordHash: "somehash",
+      profilePictureUrl: "http://example.com/alice.jpg",
+      username: "aliceinstructor"
+    }
+  ])
+  course_upsertMany(data: [
+    {
+      id: "770a1622-04bb-63f6-c938-668877662222",
+      instructorId: "660f9511-f3ac-52e5-b827-557766551111",
+      createdAt: "2024-03-03T00:00:00Z",
+      description: "An introductory course",
+      difficulty: "Beginner",
+      estimatedDurationMinutes: 60,
+      price: 99.99,
+      thumbnailUrl: "http://example.com/course.jpg",
+      title: "Introduction to Something"
+    }
+  ])
+  enrollment_upsertMany(data: [
+    {
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      courseId: "770a1622-04bb-63f6-c938-668877662222",
+      completionDate: "2024-04-04T00:00:00Z",
+      enrollmentDate: "2024-03-03T00:00:00Z",
+      grade: "A",
+      progressPercentage: 100.0
+    }
+  ])
+  forumTopic_upsertMany(data: [
+    {
+      id: "880b2733-15cc-7407-da49-779988773333",
+      creatorId: "550e8400-e29b-41d4-a716-446655440000",
+      content: "A general discussion",
+      createdAt: "2024-05-05T00:00:00Z",
+      lastActivityAt: "2024-05-05T00:00:00Z",
+      title: "General Discussion"
+    }
+  ])
+  forumPost_upsertMany(data: [
+    {
+      id: "990c3844-26dd-8518-eb5a-881199884444",
+      authorId: "550e8400-e29b-41d4-a716-446655440000",
+      topicId: "880b2733-15cc-7407-da49-779988773333",
+      content: "A first post",
+      createdAt: "2024-06-06T00:00:00Z",
+      memeUrl: "http://example.com/meme.jpg"
+    }
+  ])
+  module_upsertMany(data: [
+    {
+      id: "111d4955-37ee-9629-fc6b-992211995555",
+      courseId: "770a1622-04bb-63f6-c938-668877662222",
+      contentType: "Video",
+      contentUrl: "http://example.com/video.mp4",
+      createdAt: "2024-07-07T00:00:00Z",
+      description: "An introductory video",
+      order: 1,
+      textContent: "Some text content",
+      title: "Introduction"
+    }
+  ])
+}

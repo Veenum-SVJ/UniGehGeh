@@ -24,7 +24,11 @@ export default function HomePage() {
   useEffect(() => {
     // Initialize Firebase Analytics
     if (typeof window !== "undefined") {
-      getAnalytics(app);
+      try {
+        getAnalytics(app);
+      } catch (error) {
+        console.error("Firebase Analytics initialization error", error);
+      }
     }
   }, []);
 
