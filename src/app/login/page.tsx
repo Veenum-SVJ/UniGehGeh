@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { useAuth } from "@/lib/auth-context";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +27,7 @@ export default function StudentLoginPage() {
     setLoading(true);
 
     try {
+      // First, try to sign in the user.
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
@@ -34,12 +35,35 @@ export default function StudentLoginPage() {
       });
       router.push("/dashboard");
     } catch (error: any) {
-      console.error("Login Error: ", error);
-      toast({
-        title: "Login Failed",
-        description: "Invalid credentials. Please ensure you have an active enrollment.",
-        variant: "destructive",
-      });
+      // If sign-in fails, check the error code.
+      if (error.code === 'auth/user-not-found') {
+        // If the user does not exist, try to create a new student account.
+        // This is useful for prototyping.
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          toast({
+            title: "Student Account Created",
+            description: "Your student account has been created. Welcome!",
+          });
+          router.push("/dashboard");
+        } catch (creationError: any) {
+          // Handle errors during account creation (e.g., weak password).
+          console.error("Firebase Student Creation Error: ", creationError);
+          toast({
+            title: "Creation Failed",
+            description: creationError.message || "An unexpected error occurred during account creation.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        // Handle other sign-in errors (e.g., wrong password).
+        console.error("Login Error: ", error);
+        toast({
+          title: "Login Failed",
+          description: "Invalid credentials. Please check your email and password.",
+          variant: "destructive",
+        });
+      }
     } finally {
         setLoading(false);
     }
@@ -56,7 +80,7 @@ export default function StudentLoginPage() {
           <CardDescription>
             Enter your credentials to access your dashboard.
              <br />
-            Only enrolled students can log in.
+            First time? Just enter your desired email/password to create an account.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -86,7 +110,7 @@ export default function StudentLoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login"}
+                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Login or Register"}
             </Button>
              <Button variant="link" className="w-full" asChild>
                 <Link href="/">Back to Home</Link>
