@@ -13,9 +13,6 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "fire
 import { useAuth } from "@/lib/auth-context";
 import { Loader2 } from "lucide-react";
 
-// This should be stored in a more secure way in a real production app (e.g., environment variables)
-const ADMIN_EMAIL = "admin@unigehgeh.ng";
-
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,17 +25,8 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    if (email.toLowerCase() !== ADMIN_EMAIL) {
-        toast({
-            title: "Access Denied",
-            description: "This email address is not authorized for admin access.",
-            variant: "destructive",
-        });
-        setLoading(false);
-        return;
-    }
-
     try {
+      // First, try to sign in the user.
       await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: "Login Successful",
@@ -46,33 +34,37 @@ export default function AdminLoginPage() {
       });
       router.push("/admin");
     } catch (error: any) {
-        // If sign-in fails because the user doesn't exist, try to create the user
-        if (error.code === 'auth/user-not-found') {
-            try {
-                await createUserWithEmailAndPassword(auth, email, password);
-                toast({
-                    title: "Admin Account Created",
-                    description: "Your admin account has been created. Welcome!",
-                });
-                router.push("/admin");
-            } catch (creationError: any) {
-                console.error("Firebase Admin Creation Error: ", creationError);
-                toast({
-                    title: "Login Failed",
-                    description: creationError.message || "An unexpected error occurred during account creation.",
-                    variant: "destructive",
-                });
-            }
-        } else {
-            console.error("Firebase Auth Error: ", error);
-            toast({
-                title: "Login Failed",
-                description: error.message || "Invalid email or password.",
-                variant: "destructive",
-            });
+      // If sign-in fails, check the error code.
+      if (error.code === 'auth/user-not-found') {
+        // If the user does not exist, try to create a new admin account.
+        // This is useful for the first-time setup.
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          toast({
+            title: "Admin Account Created",
+            description: "Your admin account has been created. Welcome!",
+          });
+          router.push("/admin");
+        } catch (creationError: any) {
+          // Handle errors during account creation (e.g., weak password).
+          console.error("Firebase Admin Creation Error: ", creationError);
+          toast({
+            title: "Creation Failed",
+            description: creationError.message || "An unexpected error occurred during account creation.",
+            variant: "destructive",
+          });
         }
+      } else {
+        // Handle other sign-in errors (e.g., wrong password).
+        console.error("Firebase Auth Error: ", error);
+        toast({
+          title: "Login Failed",
+          description: "Invalid credentials. Please check your email and password.",
+          variant: "destructive",
+        });
+      }
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
   };
 
