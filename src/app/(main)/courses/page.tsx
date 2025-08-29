@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { initialCourses } from "@/lib/courses";
 
 const MEDIA_STORAGE_KEY = 'gehgeh_media_items';
 
@@ -50,11 +51,8 @@ export default function CoursesPage() {
     async function getCourses() {
         setLoading(true);
         try {
-            const response = await fetch('/api/courses');
-            if (!response.ok) {
-                throw new Error('Failed to fetch courses');
-            }
-            const fetchedCourses = await response.json();
+            // Load courses directly from the local file
+            const fetchedCourses = initialCourses as Course[];
 
             const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
             const mediaItems: MediaItem[] = savedMedia ? JSON.parse(savedMedia) : [];
@@ -68,8 +66,8 @@ export default function CoursesPage() {
         } catch (error) {
             console.error("Failed to load courses or media", error);
             toast({
-                title: "Error fetching courses",
-                description: "Could not load course catalog. Please try again later.",
+                title: "Error loading courses",
+                description: "Could not load the course catalog. Please try refreshing the page.",
                 variant: "destructive"
             });
         } finally {

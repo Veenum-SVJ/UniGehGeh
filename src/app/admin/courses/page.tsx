@@ -5,16 +5,12 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle, Loader2 } from "lucide-react";
+import { MoreHorizontal, Loader2, FileJson, Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useAdminSearch } from "@/app/admin/layout";
-import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
 import { initialCourses } from "@/lib/courses";
 
@@ -35,42 +31,27 @@ export default function AdminCoursesPage() {
   const { toast } = useToast();
   const [courses, setCourses] = React.useState<Course[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const [newCourse, setNewCourse] = React.useState({
-      title: "",
-      description: "",
-      videoUrl: "",
-      price: "",
-      category: "",
-  });
+  const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
 
   React.useEffect(() => {
     async function getCourses() {
       setLoading(true);
       try {
-        const coursesCollection = collection(db, "courses");
-        const querySnapshot = await getDocs(coursesCollection);
-        let fetchedCourses: Course[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+        // Load courses directly from the local file for an instant experience
+        const localCourses = initialCourses.map(c => ({
+          ...c,
+          status: "Published",
+          price: "50000",
+          category: c.id.includes('financial') ? 'Finance' : 'Wisdom'
+        })) as Course[];
         
-        if (fetchedCourses.length === 0) {
-            console.log("No courses found in admin, seeding initial data...");
-            const batch = writeBatch(db);
-            initialCourses.forEach(course => {
-                const courseRef = doc(db, "courses", course.id);
-                batch.set(courseRef, course);
-            });
-            await batch.commit();
-            console.log("Initial data seeded from admin.");
-            // Re-fetch after seeding
-            const newSnapshot = await getDocs(coursesCollection);
-            fetchedCourses = newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
-             toast({ title: "Welcome!", description: "Initial courses have been loaded into your database." });
+        setCourses(localCourses);
+        if (localCourses.length > 0) {
+            setSelectedCourse(localCourses[0]);
         }
-
-        setCourses(fetchedCourses);
-
       } catch (error) {
-        console.error("Error fetching courses: ", error);
-        toast({ title: "Error", description: "Could not fetch courses from database.", variant: "destructive" });
+        console.error("Error loading local courses: ", error);
+        toast({ title: "Error", description: "Could not load courses from local file.", variant: "destructive" });
       } finally {
         setLoading(false);
       }
@@ -90,7 +71,7 @@ export default function AdminCoursesPage() {
                 <CardHeader>
                 <CardTitle>Courses</CardTitle>
                 <CardDescription>
-                    Manage your courses here. Add, edit, or check their status.
+                    Manage your courses here. Course data is loaded from `src/lib/courses.ts`.
                 </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -99,7 +80,7 @@ export default function AdminCoursesPage() {
                     <TableRow>
                         <TableHead>Title</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Price</TableHead>
+                        <TableHead>Questions</TableHead>
                         <TableHead>Category</TableHead>
                         <TableHead>
                         <span className="sr-only">Actions</span>
@@ -114,29 +95,27 @@ export default function AdminCoursesPage() {
                         </TableCell>
                       </TableRow>
                     ) : filteredCourses.length > 0 ? filteredCourses.map(course => (
-                        <TableRow key={course.id}>
+                        <TableRow key={course.id}
+                            className={`cursor-pointer ${selectedCourse?.id === course.id ? 'bg-muted' : ''}`}
+                            onClick={() => setSelectedCourse(course)}
+                        >
                             <TableCell className="font-medium">{course.title}</TableCell>
                             <TableCell>
                                 <Badge variant={course.status === 'Published' ? 'default' : 'outline'}>
                                 {course.status || 'Draft'}
                                 </Badge>
                             </TableCell>
-                            <TableCell>{course.price ? `₦${Number(course.price).toLocaleString()}` : "Free"}</TableCell>
+                            <TableCell>{course.exam.length}</TableCell>
                             <TableCell>{course.category}</TableCell>
                             <TableCell>
-                                <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button aria-haspopup="true" size="icon" variant="ghost">
-                                    <MoreHorizontal className="h-4 w-4" />
-                                    <span className="sr-only">Toggle menu</span>
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                                    <DropdownMenuItem>Delete</DropdownMenuItem>
-                                </DropdownMenuContent>
-                                </DropdownMenu>
+                                <Button
+                                    aria-haspopup="true"
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => setSelectedCourse(course)}
+                                >
+                                    View
+                                </Button>
                             </TableCell>
                         </TableRow>
                     )) : (
@@ -154,53 +133,46 @@ export default function AdminCoursesPage() {
         <div>
             <Card>
                  <CardHeader>
-                    <CardTitle>Add New Course</CardTitle>
+                    <CardTitle className="flex items-center gap-2">
+                        <FileJson />
+                        View/Edit in Code
+                    </CardTitle>
                     <CardDescription>
-                        'No Dey Waste Time, Add Course Sharp!'
+                        To edit courses, modify the `courses.ts` file in your project source code.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="title">Title</Label>
-                        <Input id="title" placeholder="e.g., Financial Prudence 101" />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="description">Description</Label>
-                        <Textarea id="description" placeholder="Course details..." />
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="videoUrl">Video URL</Label>
-                        <Input id="videoUrl" placeholder="https://youtube.com/embed/..." />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    {selectedCourse ? (
+                        <>
                         <div className="space-y-2">
-                             <Label htmlFor="price">Price (₦)</Label>
-                             <Input id="price" placeholder="e.g., 50000" type="number" />
+                            <Label htmlFor="course-title">Course Title</Label>
+                            <h3 id="course-title" className="font-semibold text-lg">{selectedCourse.title}</h3>
                         </div>
                         <div className="space-y-2">
-                             <Label htmlFor="category">Category</Label>
-                             <Select>
-                                <SelectTrigger id="category">
-                                    <SelectValue placeholder="Select category" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="finance">Finance</SelectItem>
-                                    <SelectItem value="relationships">Relationships</SelectItem>
-                                    <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
-                                     <SelectItem value="wisdom">Wisdom</SelectItem>
-                                    <SelectItem value="self-improvement">Self-Improvement</SelectItem>
-                                </SelectContent>
-                             </Select>
+                            <Label htmlFor="exam">Exam Questions (JSON)</Label>
+                            <Textarea 
+                                id="exam" 
+                                readOnly 
+                                value={JSON.stringify(selectedCourse.exam, null, 2)} 
+                                rows={15}
+                                className="font-mono text-xs bg-background"
+                            />
                         </div>
-                    </div>
-                     <div className="space-y-2">
-                        <Label htmlFor="exam">Exam Questions (JSON)</Label>
-                        <Textarea id="exam" placeholder='[{"question":"...", "options":[]...}]' rows={4}/>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                        <Button variant="outline">Preview</Button>
-                         <Button>Publish Course</Button>
-                    </div>
+                        <div className="space-y-2">
+                            <Label>To Edit</Label>
+                            <div className="flex items-start gap-2 p-3 rounded-md bg-muted text-muted-foreground text-sm">
+                                <Pencil className="h-4 w-4 mt-1 flex-shrink-0" />
+                                <span>
+                                    Open the file <code className="bg-primary/10 text-primary px-1 py-0.5 rounded">src/lib/courses.ts</code> and edit the <code className="bg-primary/10 text-primary px-1 py-0.5 rounded">{selectedCourse.title}</code> entry.
+                                </span>
+                            </div>
+                        </div>
+                        </>
+                    ) : (
+                        <div className="flex items-center justify-center h-48 text-muted-foreground">
+                            <p>Select a course to view its details</p>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
