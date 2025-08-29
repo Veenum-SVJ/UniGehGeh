@@ -13,9 +13,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useAdminSearch } from "@/app/admin/layout";
-import { collection, getDocs, DocumentData } from "firebase/firestore";
+import { collection, getDocs, writeBatch, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { initialCourses } from "@/lib/courses";
 
 
 type Course = {
@@ -48,8 +49,25 @@ export default function AdminCoursesPage() {
       try {
         const coursesCollection = collection(db, "courses");
         const querySnapshot = await getDocs(coursesCollection);
-        const fetchedCourses: Course[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+        let fetchedCourses: Course[] = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+        
+        if (fetchedCourses.length === 0) {
+            console.log("No courses found in admin, seeding initial data...");
+            const batch = writeBatch(db);
+            initialCourses.forEach(course => {
+                const courseRef = doc(db, "courses", course.id);
+                batch.set(courseRef, course);
+            });
+            await batch.commit();
+            console.log("Initial data seeded from admin.");
+            // Re-fetch after seeding
+            const newSnapshot = await getDocs(coursesCollection);
+            fetchedCourses = newSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+             toast({ title: "Welcome!", description: "Initial courses have been loaded into your database." });
+        }
+
         setCourses(fetchedCourses);
+
       } catch (error) {
         console.error("Error fetching courses: ", error);
         toast({ title: "Error", description: "Could not fetch courses from database.", variant: "destructive" });
