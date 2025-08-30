@@ -55,12 +55,21 @@ export default function StudentLoginPage() {
             variant: "destructive",
           });
         }
-      } else {
-        // Handle other sign-in errors (e.g., wrong password).
+      } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+        // Handle incorrect password for an existing user.
         console.error("Login Error: ", error);
         toast({
           title: "Login Failed",
           description: "Invalid credentials. Please check your email and password.",
+          variant: "destructive",
+        });
+      }
+      else {
+        // Handle other sign-in errors.
+        console.error("Login Error: ", error);
+        toast({
+          title: "Login Failed",
+          description: error.message || "An unexpected error occurred.",
           variant: "destructive",
         });
       }
